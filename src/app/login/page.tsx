@@ -42,7 +42,20 @@ export default function LoginPage() {
       });
       router.push('/admin');
     } catch (err: any) {
-      setError(err.message);
+      switch (err.code) {
+        case 'auth/user-not-found':
+          setError('No user found with this email.');
+          break;
+        case 'auth/wrong-password':
+          setError('Incorrect password. Please try again.');
+          break;
+        case 'auth/invalid-credential':
+           setError('Invalid credentials. Please check your email and password.');
+           break;
+        default:
+          setError('An unknown error occurred. Please try again.');
+          break;
+      }
     } finally {
       setLoading(false);
     }

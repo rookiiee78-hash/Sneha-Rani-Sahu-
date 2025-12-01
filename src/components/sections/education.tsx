@@ -3,7 +3,7 @@ import { GraduationCap } from 'lucide-react';
 
 const Education = () => {
   return (
-    <section id="education" className="py-16 sm:py-24">
+    <section id="education" className="py-16 sm:py-24 bg-secondary">
       <div className="container mx-auto px-4 md:px-6">
         <div className="mx-auto max-w-3xl text-center">
           <div className="inline-block rounded-lg bg-primary px-3 py-1 text-sm text-primary-foreground mb-4">
@@ -17,7 +17,7 @@ const Education = () => {
           </p>
         </div>
         <div className="mt-12 flex justify-center">
-          <Card className="w-full max-w-2xl shadow-lg transition-transform duration-300 hover:scale-105 hover:shadow-primary/20">
+          <Card className="w-full max-w-2xl shadow-lg transition-transform duration-300 hover:scale-105 hover:shadow-primary/20 bg-background/50">
             <CardHeader>
               <div className="flex items-center gap-4">
                 <div className="rounded-full bg-primary/10 p-3">
@@ -25,9 +25,9 @@ const Education = () => {
                 </div>
                 <div>
                   <CardTitle className="font-headline text-2xl">
-                    Educational Background
+                    Bachelor of Technology in Computer Science
                   </CardTitle>
-                  <CardDescription>wrh4we5u4w5646i54</CardDescription>
+                  <CardDescription>University of Technology (2018 - 2022)</CardDescription>
                 </div>
               </div>
             </CardHeader>

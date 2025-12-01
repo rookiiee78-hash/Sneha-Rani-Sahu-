@@ -3,15 +3,21 @@ import { Briefcase } from 'lucide-react';
 const Experience = () => {
   const experiences = [
     {
-      title: 'Professional Experience',
-      details: 'etwyqwyq2424qrdgy',
-      year: '2020 - Present',
-      description: 'Engaged in various roles that leveraged advanced technical skills and strategic thinking to deliver high-impact results. Contributed to key projects and drove innovation within the organization.',
+      title: 'Senior Web Developer',
+      details: 'Tech Solutions Inc. | 2022 - Present',
+      year: '2022 - Present',
+      description: 'Leading front-end development for client projects, focusing on React, Next.js, and modern CSS frameworks. Responsible for mentoring junior developers and implementing best practices.',
+    },
+    {
+      title: 'Junior Web Developer',
+      details: 'Creative Agency | 2020 - 2022',
+      year: '2020 - 2022',
+      description: 'Developed and maintained client websites using WordPress, JavaScript, and PHP. Gained foundational skills in web development and client communication.',
     },
   ];
 
   return (
-    <section id="experience" className="bg-secondary py-16 sm:py-24">
+    <section id="experience" className="py-16 sm:py-24">
       <div className="container mx-auto px-4 md:px-6">
         <div className="mx-auto max-w-3xl text-center">
           <div className="inline-block rounded-lg bg-primary px-3 py-1 text-sm text-primary-foreground mb-4">
@@ -34,7 +40,7 @@ const Experience = () => {
               <div className="flex items-center">
                 <div className="z-10 flex w-1/2 justify-end pr-8">
                   {index % 2 === 0 && (
-                     <div className="w-full max-w-sm rounded-lg bg-card p-6 shadow-md transition-shadow hover:shadow-lg">
+                     <div className="w-full max-w-sm rounded-lg bg-card p-6 shadow-md transition-shadow hover:shadow-lg bg-secondary">
                         <h3 className="font-headline text-xl font-semibold">{exp.title}</h3>
                         <p className="mt-1 text-sm font-medium text-primary">{exp.details}</p>
                         <p className="mt-2 text-muted-foreground">{exp.description}</p>
@@ -44,7 +50,7 @@ const Experience = () => {
                 <div className="absolute left-1/2 top-1/2 z-20 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-background bg-primary"></div>
                 <div className="flex w-1/2 justify-start pl-8">
                   {index % 2 !== 0 ? (
-                    <div className="w-full max-w-sm rounded-lg bg-card p-6 shadow-md transition-shadow hover:shadow-lg">
+                    <div className="w-full max-w-sm rounded-lg bg-card p-6 shadow-md transition-shadow hover:shadow-lg bg-secondary">
                       <h3 className="font-headline text-xl font-semibold">{exp.title}</h3>
                       <p className="mt-1 text-sm font-medium text-primary">{exp.details}</p>
                       <p className="mt-2 text-muted-foreground">{exp.description}</p>

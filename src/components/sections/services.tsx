@@ -4,18 +4,18 @@ import React from 'react';
 
 const servicesList = [
   {
-    title: 'Strategic Consulting',
-    description: 'Providing expert advice to navigate complex technological landscapes and drive business growth.',
+    title: 'Web Design',
+    description: 'Creating visually appealing and user-friendly websites that are responsive and accessible.',
     icon: <BrainCircuit className="h-10 w-10 text-primary" />,
   },
   {
-    title: 'Full-Stack Development',
+    title: 'Web Development',
     description: 'Building robust, scalable, and secure web applications from front-end to back-end.',
     icon: <Code className="h-10 w-10 text-primary" />,
   },
   {
-    title: 'AI Integration',
-    description: 'Integrating cutting-edge AI models and solutions to enhance product capabilities and user experiences.',
+    title: 'SEO Optimization',
+    description: 'Improving your website\'s ranking on search engines to increase organic traffic.',
     icon: <SearchCheck className="h-10 w-10 text-primary" />,
   },
 ];
@@ -32,12 +32,12 @@ const Services = () => {
             What I Offer
           </h2>
           <p className="mt-4 text-muted-foreground">
-            Leveraging my skills ("rjryeetetetjetj") to provide value-driven solutions.
+            Leveraging my skills to provide value-driven solutions for your business.
           </p>
         </div>
         <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {servicesList.map((service) => (
-            <Card key={service.title} className="group overflow-hidden shadow-md transition-all duration-300 hover:shadow-xl hover:border-primary/50">
+            <Card key={service.title} className="group overflow-hidden shadow-md transition-all duration-300 hover:shadow-xl hover:border-primary/50 bg-background/50">
               <CardHeader className="flex flex-row items-start gap-4">
                 {service.icon}
                 <div className='flex-1'>

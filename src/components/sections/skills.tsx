@@ -3,12 +3,12 @@ import { CodeXml, Database, Cloud, Server, Palette, Bot } from 'lucide-react';
 import React from 'react';
 
 const skillsList = [
-  { name: 'Quantum Computing', icon: <CodeXml className="h-8 w-8" /> },
-  { name: 'Neural Networks', icon: <Bot className="h-8 w-8" /> },
-  { name: 'Blockchain', icon: <Database className="h-8 w-8" /> },
-  { name: 'Bio-Informatics', icon: <CodeXml className="h-8 w-8" /> },
-  { name: 'UI/UX Design', icon: <Palette className="h-8 w-8" /> },
-  { name: 'Cloud Architecture', icon: <Cloud className="h-8 w-8" /> },
+  { name: 'React', icon: <CodeXml className="h-8 w-8" /> },
+  { name: 'Next.js', icon: <CodeXml className="h-8 w-8" /> },
+  { name: 'Node.js', icon: <Server className="h-8 w-8" /> },
+  { name: 'MongoDB', icon: <Database className="h-8 w-8" /> },
+  { name: 'Tailwind CSS', icon: <Palette className="h-8 w-8" /> },
+  { name: 'Firebase', icon: <Cloud className="h-8 w-8" /> },
 ];
 
 const Skills = () => {
@@ -23,14 +23,14 @@ const Skills = () => {
             My Technical Arsenal
           </h2>
           <p className="mt-4 text-muted-foreground">
-            A collection of technologies and concepts I'm proficient with. The core skill set is: "sfwarawrweragb".
+            A collection of technologies and concepts I'm proficient with.
           </p>
         </div>
         <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
           {skillsList.map((skill) => (
             <Card
               key={skill.name}
-              className="group flex flex-col items-center justify-center p-6 text-center shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-2 hover:bg-primary/5"
+              className="group flex flex-col items-center justify-center p-6 text-center shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-2 hover:bg-primary/5 bg-secondary"
             >
               <div className="rounded-full bg-primary/10 p-4 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                 {skill.icon}

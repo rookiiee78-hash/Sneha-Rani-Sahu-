@@ -57,7 +57,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="bg-secondary py-16 sm:py-24">
+    <section id="contact" className="bg-background py-16 sm:py-24">
       <div className="container mx-auto px-4 md:px-6">
         <div className="mx-auto max-w-3xl text-center">
           <div className="inline-block rounded-lg bg-primary px-3 py-1 text-sm text-primary-foreground mb-4">
@@ -67,7 +67,7 @@ export default function Contact() {
             Let's Get in Touch
           </h2>
           <p className="mt-4 text-muted-foreground">
-            Have a question or want to work together? My email is rtujetjew@example.com
+            Have a question or want to work together? My email is raghab@example.com
           </p>
         </div>
 
@@ -79,7 +79,7 @@ export default function Contact() {
             </p>
             <div className="mt-8 space-y-4">
                 <p className="flex items-center gap-3">
-                    <strong>Email:</strong> <span>rtujetjew@example.com</span>
+                    <strong>Email:</strong> <span>raghab@example.com</span>
                 </p>
                 <div className="flex items-center gap-3">
                     <strong>Socials:</strong>
@@ -96,7 +96,7 @@ export default function Contact() {
             </div>
           </div>
           <div className="lg:col-span-3">
-            <Card>
+            <Card className="bg-secondary">
               <CardHeader>
                 <CardTitle>Send me a message</CardTitle>
                 <CardDescription>I'll get back to you as soon as possible.</CardDescription>

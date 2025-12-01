@@ -14,7 +14,7 @@ const About = () => {
           </h2>
         </div>
 
-        <Card className="mt-12 max-w-4xl mx-auto shadow-md hover:shadow-lg transition-shadow">
+        <Card className="mt-12 max-w-4xl mx-auto shadow-md hover:shadow-lg transition-shadow bg-background/50">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <UserCircle className="text-primary" />
@@ -23,7 +23,7 @@ const About = () => {
           </CardHeader>
           <CardContent>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              erhsje4ysjei4s6e
+              I am a passionate web developer with a knack for creating modern and engaging digital experiences. I specialize in front-end technologies and love bringing ideas to life with clean code and powerful functionality.
             </p>
           </CardContent>
         </Card>

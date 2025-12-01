@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Menu, X, User, Star, Heart, Briefcase, Mail, FileText } from 'lucide-react';
+import { Menu, X, User, Star, Heart, Briefcase, Mail, FileText, Award } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
@@ -11,9 +11,10 @@ import { useIsMobile } from '@/hooks/use-mobile';
 const navLinks = [
   { href: '#home', label: 'Home', icon: User },
   { href: '#about', label: 'About', icon: Star },
+  { href: '#experience', label: 'Experience', icon: FileText },
   { href: '#skills', label: 'Skills', icon: Heart },
   { href: '#projects', label: 'Projects', icon: Briefcase },
-  { href: '#experience', label: 'Experience', icon: FileText },
+  { href: '#certificates', label: 'Certificates', icon: Award },
   { href: '#contact', label: 'Contact', icon: Mail },
 ];
 

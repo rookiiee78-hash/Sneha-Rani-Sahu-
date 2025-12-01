@@ -22,21 +22,19 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { PlusCircle, Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { Slider } from '@/components/ui/slider';
 
 type Skill = {
   id: string;
   name: string;
+  level: number;
   createdAt?: any;
-};
-
-const emptySkill: Omit<Skill, 'id' | 'createdAt'> = {
-  name: '',
 };
 
 export default function AdminSkillsPage() {
   const { user, loading: userLoading } = useUser();
   const [skills, setSkills] = useState<Skill[]>([]);
-  const [newSkillName, setNewSkillName] = useState('');
+  const [newSkill, setNewSkill] = useState({ name: '', level: 50 });
   const [loadingData, setLoadingData] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const { toast } = useToast();
@@ -67,17 +65,18 @@ export default function AdminSkillsPage() {
 
   const handleAddSkill = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!skillsCollectionRef || !newSkillName.trim()) return;
+    if (!skillsCollectionRef || !newSkill.name.trim()) return;
     setIsAdding(true);
     try {
       await addDoc(skillsCollectionRef, {
-        name: newSkillName,
+        name: newSkill.name,
+        level: newSkill.level,
         createdAt: serverTimestamp(),
       });
-      setNewSkillName('');
+      setNewSkill({ name: '', level: 50 });
       toast({
         title: 'Skill Added',
-        description: `"${newSkillName}" has been added to your skills.`,
+        description: `"${newSkill.name}" has been added to your skills.`,
       });
     } catch (error) {
       console.error('Error adding skill:', error);
@@ -86,6 +85,25 @@ export default function AdminSkillsPage() {
       setIsAdding(false);
     }
   };
+  
+  const handleUpdateSkill = async (id: string, level: number) => {
+    if (!skillsCollectionRef) return;
+    const docRef = doc(skillsCollectionRef, id);
+    try {
+      await updateDoc(docRef, { level });
+      toast({
+        title: 'Skill Updated',
+        description: `The proficiency level has been updated.`
+      });
+    } catch (error) {
+        console.error("Error updating skill:", error);
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not update the skill level.",
+        });
+    }
+  }
 
   const handleDeleteSkill = async (id: string) => {
     if (!skillsCollectionRef) return;
@@ -107,7 +125,7 @@ export default function AdminSkillsPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold">Skills</h1>
-        <p className="text-muted-foreground">Manage your technical skills.</p>
+        <p className="text-muted-foreground">Manage your technical skills and proficiency levels.</p>
       </div>
 
       <Card>
@@ -115,14 +133,32 @@ export default function AdminSkillsPage() {
           <CardTitle>Add New Skill</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleAddSkill} className="flex gap-4">
-            <Input
-              placeholder="e.g., React"
-              value={newSkillName}
-              onChange={(e) => setNewSkillName(e.target.value)}
-              disabled={isAdding}
-            />
-            <Button type="submit" disabled={isAdding || !newSkillName.trim()}>
+          <form onSubmit={handleAddSkill} className="space-y-4">
+            <div className='grid md:grid-cols-2 gap-4'>
+                 <div className="space-y-2">
+                    <Label htmlFor="new-skill-name">Skill Name</Label>
+                    <Input
+                        id="new-skill-name"
+                        placeholder="e.g., React"
+                        value={newSkill.name}
+                        onChange={(e) => setNewSkill(prev => ({...prev, name: e.target.value}))}
+                        disabled={isAdding}
+                    />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="new-skill-level">Proficiency Level: {newSkill.level}%</Label>
+                    <Slider
+                        id="new-skill-level"
+                        min={0}
+                        max={100}
+                        step={1}
+                        value={[newSkill.level]}
+                        onValueChange={(value) => setNewSkill(prev => ({ ...prev, level: value[0] }))}
+                        disabled={isAdding}
+                    />
+                </div>
+            </div>
+            <Button type="submit" disabled={isAdding || !newSkill.name.trim()}>
               {isAdding ? 'Adding...' : <> <PlusCircle className="mr-2 h-4 w-4" /> Add Skill </>}
             </Button>
           </form>
@@ -132,41 +168,55 @@ export default function AdminSkillsPage() {
       <Card>
         <CardHeader>
             <CardTitle>Your Skills</CardTitle>
-            <CardDescription>The skills you have added.</CardDescription>
+            <CardDescription>Drag the slider to set your proficiency for each skill.</CardDescription>
         </CardHeader>
         <CardContent>
             {loadingData ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                    {[...Array(8)].map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
+                <div className="space-y-6">
+                    {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
                 </div>
             ) : skills.length === 0 ? (
                 <p className="text-muted-foreground text-center">No skills added yet.</p>
             ) : (
-                <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <ul className="space-y-6">
                     {skills.map((skill) => (
-                        <li key={skill.id} className="flex items-center justify-between rounded-md border bg-secondary p-3">
-                            <span className="font-medium">{skill.name}</span>
-                             <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive hover:bg-destructive/10 h-8 w-8">
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        This action cannot be undone. This will permanently delete the "{skill.name}" skill.
-                                    </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => handleDeleteSkill(skill.id)} className="bg-destructive hover:bg-destructive/90">
-                                        Delete
-                                    </AlertDialogAction>
-                                    </AlertDialogFooter>
-                                </AlertDialogContent>
-                            </AlertDialog>
+                        <li key={skill.id} className="grid grid-cols-6 items-center gap-4 rounded-md border bg-secondary p-4">
+                           <div className="col-span-2">
+                             <span className="font-medium">{skill.name}</span>
+                           </div>
+                            <div className="col-span-3 flex items-center gap-4">
+                               <Slider
+                                    defaultValue={[skill.level]}
+                                    max={100}
+                                    step={1}
+                                    onValueCommit={(value) => handleUpdateSkill(skill.id, value[0])}
+                                    className="flex-1"
+                                />
+                                <span className="text-sm font-semibold w-12 text-right">{skill.level}%</span>
+                            </div>
+                             <div className="col-span-1 flex justify-end">
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive hover:bg-destructive/10 h-8 w-8">
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete the "{skill.name}" skill.
+                                        </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleDeleteSkill(skill.id)} className="bg-destructive hover:bg-destructive/90">
+                                            Delete
+                                        </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            </div>
                         </li>
                     ))}
                 </ul>

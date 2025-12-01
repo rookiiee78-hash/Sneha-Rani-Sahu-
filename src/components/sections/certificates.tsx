@@ -72,7 +72,7 @@ const Certificates = () => {
           <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {certificates.map((cert) => (
               <Card key={cert.id} className="group flex flex-col overflow-hidden rounded-lg shadow-lg transition-all duration-300 hover:shadow-primary/20 bg-secondary">
-                {cert.imageUrl && (
+                {cert.imageUrl ? (
                     <div className="relative h-48 w-full overflow-hidden bg-muted/20">
                         <Image
                             src={cert.imageUrl}
@@ -82,6 +82,10 @@ const Certificates = () => {
                             className="p-2 transition-transform duration-300 group-hover:scale-105"
                         />
                     </div>
+                ): (
+                  <div className="flex h-48 w-full items-center justify-center bg-muted/20">
+                    <Award className="h-12 w-12 text-muted-foreground" />
+                  </div>
                 )}
                 <CardHeader>
                     <CardTitle>{cert.title}</CardTitle>

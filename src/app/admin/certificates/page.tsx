@@ -142,7 +142,7 @@ export default function AdminCertificatesPage() {
       
       {loadingData && (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-96 w-full" />)}
+          {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-[500px] w-full" />)}
         </div>
       )}
       
@@ -182,6 +182,11 @@ export default function AdminCertificatesPage() {
                 </AlertDialog>
               </CardHeader>
               <CardContent className="space-y-4">
+                {cert.imageUrl && (
+                  <div className='relative h-48 w-full mb-4 rounded-md border bg-muted/20 flex items-center justify-center'>
+                      <Image src={cert.imageUrl} alt={cert.title || "Certificate Preview"} fill style={{objectFit: "contain"}} className='p-2' />
+                  </div>
+                )}
                 <div className="space-y-1">
                   <Label htmlFor={`title-${cert.id}`}>Title</Label>
                   <Input id={`title-${cert.id}`} value={cert.title} onChange={(e) => handleCertificateChange(cert.id, 'title', e.target.value)} />
@@ -213,11 +218,6 @@ export default function AdminCertificatesPage() {
                   <Label htmlFor={`imageUrl-${cert.id}`}>Certificate Image URL</Label>
                   <Input id={`imageUrl-${cert.id}`} value={cert.imageUrl} placeholder="https://example.com/image.png" onChange={(e) => handleCertificateChange(cert.id, 'imageUrl', e.target.value)} />
                 </div>
-                {cert.imageUrl && (
-                    <div className='relative h-48 w-full mt-2 rounded-md border bg-muted/20 flex items-center justify-center'>
-                        <Image src={cert.imageUrl} alt={cert.title || "Certificate Preview"} fill style={{objectFit: "contain"}} className='p-2' />
-                    </div>
-                )}
                 <Button onClick={() => handleSaveCertificate(cert.id)} disabled={isSaving === cert.id}>
                     {isSaving === cert.id ? 'Saving...' : 'Save Changes'}
                 </Button>
@@ -229,3 +229,4 @@ export default function AdminCertificatesPage() {
     </div>
   );
 }
+

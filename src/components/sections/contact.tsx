@@ -5,6 +5,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useToast } from "@/hooks/use-toast";
 import { submitContactForm } from "@/app/actions";
+import { useEffect, useState } from 'react';
+import { getFirestore, collection, query, limit, getDocs } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,14 +25,12 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
-const socialLinks = [
-  { name: "GitHub", icon: Github, url: "#" },
-  { name: "LinkedIn", icon: Linkedin, url: "#" },
-  { name: "Twitter", icon: Twitter, url: "#" },
-];
+type SocialLink = { name: string; icon: React.FC<any>; url: string; };
 
 export default function Contact() {
   const { toast } = useToast();
+  const [contactData, setContactData] = useState({ email: '', github: '', linkedin: '', twitter: '' });
+  const [loading, setLoading] = useState(true);
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -38,6 +39,42 @@ export default function Contact() {
       message: "",
     },
   });
+
+  useEffect(() => {
+    const db = getFirestore();
+    const usersColRef = query(collection(db, 'users'), limit(1));
+
+    const unsubscribe = onSnapshot(usersColRef, async (userSnapshot) => {
+      if (!userSnapshot.empty) {
+        const userId = userSnapshot.docs[0].id;
+        const contactColRef = query(collection(db, 'users', userId, 'contact'), limit(1));
+        const contactSnapshot = await getDocs(contactColRef);
+
+        if (!contactSnapshot.empty) {
+          const data = contactSnapshot.docs[0].data();
+          setContactData({
+            email: data.email || 'raghab@example.com',
+            github: data.github || '#',
+            linkedin: data.linkedin || '#',
+            twitter: data.twitter || '#'
+          });
+        } else {
+            setContactData({ email: 'raghab@example.com', github: '#', linkedin: '#', twitter: '#'});
+        }
+      } else {
+        setContactData({ email: 'raghab@example.com', github: '#', linkedin: '#', twitter: '#'});
+      }
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  const socialLinks: SocialLink[] = [
+    { name: "GitHub", icon: Github, url: contactData.github },
+    { name: "LinkedIn", icon: Linkedin, url: contactData.linkedin },
+    { name: "Twitter", icon: Twitter, url: contactData.twitter },
+  ].filter(link => link.url && link.url !== '#');
 
   const onSubmit = async (data: FormData) => {
     const result = await submitContactForm(data);
@@ -66,9 +103,13 @@ export default function Contact() {
           <h2 className="font-headline text-3xl font-bold tracking-tighter sm:text-4xl">
             Let's Get in Touch
           </h2>
-          <p className="mt-4 text-muted-foreground">
-            Have a question or want to work together? My email is raghab@example.com
-          </p>
+          {loading ? (
+             <Skeleton className="h-6 w-1/2 mx-auto mt-4" />
+          ) : (
+            <p className="mt-4 text-muted-foreground">
+              Have a question or want to work together? My email is {contactData.email}
+            </p>
+          )}
         </div>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-5">
@@ -77,23 +118,32 @@ export default function Contact() {
             <p className="mt-2 text-muted-foreground">
               Feel free to reach out through the form or connect with me on social media.
             </p>
-            <div className="mt-8 space-y-4">
-                <p className="flex items-center gap-3">
-                    <strong>Email:</strong> <span>raghab@example.com</span>
-                </p>
-                <div className="flex items-center gap-3">
-                    <strong>Socials:</strong>
-                    <div className="flex gap-3">
-                    {socialLinks.map((social) => (
-                        <Button key={social.name} variant="outline" size="icon" asChild>
-                            <Link href={social.url} target="_blank" aria-label={social.name}>
-                                <social.icon className="h-4 w-4" />
-                            </Link>
-                        </Button>
-                    ))}
-                    </div>
+            {loading ? (
+                <div className="mt-8 space-y-4">
+                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-10 w-1/2" />
                 </div>
-            </div>
+            ) : (
+                <div className="mt-8 space-y-4">
+                    <p className="flex items-center gap-3">
+                        <strong>Email:</strong> <span>{contactData.email}</span>
+                    </p>
+                    {socialLinks.length > 0 && (
+                        <div className="flex items-center gap-3">
+                            <strong>Socials:</strong>
+                            <div className="flex gap-3">
+                            {socialLinks.map((social) => (
+                                <Button key={social.name} variant="outline" size="icon" asChild>
+                                    <Link href={social.url} target="_blank" aria-label={social.name}>
+                                        <social.icon className="h-4 w-4" />
+                                    </Link>
+                                </Button>
+                            ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
           </div>
           <div className="lg:col-span-3">
             <Card className="bg-secondary">

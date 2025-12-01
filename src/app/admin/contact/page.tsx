@@ -1,24 +1,134 @@
-
 'use client';
 
+import { useEffect, useState } from 'react';
+import { useUser } from '@/firebase/auth/use-user';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { doc, getDoc, setDoc, getFirestore } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AdminContactPage() {
-  return (
-    <div>
+  const { user, loading: userLoading } = useUser();
+  const [email, setEmail] = useState('');
+  const [github, setGithub] = useState('');
+  const [linkedin, setLinkedin] = useState('');
+  const [twitter, setTwitter] = useState('');
+  const [loadingData, setLoadingData] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const { toast } = useToast();
+  const db = getFirestore();
+
+  useEffect(() => {
+    if (user) {
+      const fetchContactData = async () => {
+        setLoadingData(true);
+        const contactDocRef = doc(db, 'users', user.uid, 'contact', 'details');
+        const contactDoc = await getDoc(contactDocRef);
+        if (contactDoc.exists()) {
+          const data = contactDoc.data();
+          setEmail(data.email || '');
+          setGithub(data.github || '');
+          setLinkedin(data.linkedin || '');
+          setTwitter(data.twitter || '');
+        }
+        setLoadingData(false);
+      };
+      fetchContactData();
+    }
+  }, [user, db]);
+
+  const handleSave = async () => {
+    if (!user) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'You must be logged in to save.',
+      });
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const contactDocRef = doc(db, 'users', user.uid, 'contact', 'details');
+      await setDoc(contactDocRef, { email, github, linkedin, twitter }, { merge: true });
+      toast({
+        title: 'Success!',
+        description: 'Your contact information has been updated.',
+      });
+    } catch (error) {
+      console.error('Error saving contact data:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Uh oh!',
+        description: 'Something went wrong while saving.',
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (userLoading || loadingData) {
+    return (
       <Card>
         <CardHeader>
-          <CardTitle>Manage Contact Information</CardTitle>
-          <CardDescription>
-            Update your contact details and social media links.
-          </CardDescription>
+          <Skeleton className="h-8 w-1/2" />
+          <Skeleton className="h-4 w-3/4" />
         </CardHeader>
-        <CardContent>
-          <p>
-            Here you can manage the information displayed on your contact section. You might also view contact form submissions in a future update.
-          </p>
+        <CardContent className="space-y-6">
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+          <Skeleton className="h-10 w-24" />
         </CardContent>
       </Card>
-    </div>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Manage Contact Information</CardTitle>
+        <CardDescription>
+          Update your contact details and social media links.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="grid w-full max-w-lg gap-1.5">
+          <Label htmlFor="email">Email Address</Label>
+          <Input id="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+        </div>
+        <div className="grid w-full max-w-lg gap-1.5">
+          <Label htmlFor="github">GitHub URL</Label>
+          <Input id="github" value={github} onChange={(e) => setGithub(e.target.value)} placeholder="https://github.com/your-username" />
+        </div>
+        <div className="grid w-full max-w-lg gap-1.5">
+          <Label htmlFor="linkedin">LinkedIn URL</Label>
+          <Input id="linkedin" value={linkedin} onChange={(e) => setLinkedin(e.target.value)} placeholder="https://linkedin.com/in/your-profile" />
+        </div>
+        <div className="grid w-full max-w-lg gap-1.5">
+          <Label htmlFor="twitter">Twitter URL</Label>
+          <Input id="twitter" value={twitter} onChange={(e) => setTwitter(e.target.value)} placeholder="https://twitter.com/your-handle" />
+        </div>
+        <Button onClick={handleSave} disabled={isSaving}>
+          {isSaving ? 'Saving...' : 'Save Contact Info'}
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

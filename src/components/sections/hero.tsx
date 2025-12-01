@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Link from 'next/link';
-import { Github, Linkedin } from 'lucide-react';
+import { Github, Linkedin, Twitter } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { collection, onSnapshot, query, limit, getDocs } from 'firebase/firestore';
 import { getFirestore } from 'firebase/firestore';
@@ -17,7 +17,7 @@ type UserData = {
   heroTitle: string;
   heroDescription: string;
   imageUrl?: string;
-  socials?: { github?: string; linkedin?: string };
+  socials?: { github?: string; linkedin?: string; twitter?: string };
 };
 
 const Hero = () => {
@@ -119,14 +119,19 @@ const Hero = () => {
           ) : (
             <div className="mt-8 flex items-center justify-center md:justify-start gap-4 text-muted-foreground">
                     <span>Follow me:</span>
-                    {userData?.socials?.github && (
+                    {userData?.socials?.github && userData.socials.github !== '#' && (
                         <Link href={userData.socials.github} aria-label="GitHub" target='_blank'>
                             <Github className="h-5 w-5 hover:text-primary transition-colors" />
                         </Link>
                     )}
-                    {userData?.socials?.linkedin && (
+                    {userData?.socials?.linkedin && userData.socials.linkedin !== '#' && (
                         <Link href={userData.socials.linkedin} aria-label="LinkedIn" target='_blank'>
                             <Linkedin className="h-5 w-5 hover:text-primary transition-colors" />
+                        </Link>
+                    )}
+                     {userData?.socials?.twitter && userData.socials.twitter !== '#' && (
+                        <Link href={userData.socials.twitter} aria-label="Twitter" target='_blank'>
+                            <Twitter className="h-5 w-5 hover:text-primary transition-colors" />
                         </Link>
                     )}
             </div>

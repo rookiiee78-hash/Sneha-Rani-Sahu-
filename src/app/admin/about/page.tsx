@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -10,12 +11,14 @@ import { doc, getDoc, setDoc, getFirestore } from 'firebase/firestore';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
+import Image from 'next/image';
 
 export default function AdminAboutPage() {
   const { user, loading: userLoading } = useUser();
   const [name, setName] = useState('');
   const [heroDescription, setHeroDescription] = useState('');
   const [bio, setBio] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
   const [loadingData, setLoadingData] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const { toast } = useToast();
@@ -32,6 +35,7 @@ export default function AdminAboutPage() {
           setName(data.name || 'Raghab');
           setHeroDescription(data.heroDescription || 'Crafting modern digital experiences...');
           setBio(data.bio || '');
+          setImageUrl(data.imageUrl || '');
         }
         setLoadingData(false);
       };
@@ -52,7 +56,7 @@ export default function AdminAboutPage() {
     setIsSaving(true);
     try {
       const userDocRef = doc(db, 'users', user.uid);
-      await setDoc(userDocRef, { name, heroDescription, bio }, { merge: true });
+      await setDoc(userDocRef, { name, heroDescription, bio, imageUrl }, { merge: true });
       toast({
         title: 'Success!',
         description: 'Your information has been updated successfully.',
@@ -77,6 +81,10 @@ export default function AdminAboutPage() {
           <Skeleton className="h-4 w-3/4" />
         </CardHeader>
         <CardContent className="space-y-6">
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-10 w-full" />
+          </div>
           <div className="space-y-2">
             <Skeleton className="h-6 w-1/4" />
             <Skeleton className="h-10 w-full" />
@@ -133,6 +141,22 @@ export default function AdminAboutPage() {
               onChange={(e) => setBio(e.target.value)}
               className="min-h-[150px]"
             />
+          </div>
+           <div className="grid w-full gap-1.5">
+            <Label htmlFor="imageUrl">Profile Image URL</Label>
+            <Input
+              id="imageUrl"
+              placeholder="https://example.com/your-image.png"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+            />
+             {imageUrl && (
+              <div className="mt-4 flex justify-center">
+                <div className="relative h-40 w-40 rounded-full border-4 border-muted overflow-hidden">
+                  <Image src={imageUrl} alt="Profile preview" fill style={{ objectFit: 'cover' }} />
+                </div>
+              </div>
+            )}
           </div>
           <Button onClick={handleSave} disabled={isSaving}>
             {isSaving ? 'Saving...' : 'Save Changes'}

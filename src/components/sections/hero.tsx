@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -14,11 +15,12 @@ import { Skeleton } from '../ui/skeleton';
 type UserData = {
   name: string;
   heroDescription: string;
+  imageUrl?: string;
   socials?: { github?: string; linkedin?: string };
 };
 
 const Hero = () => {
-  const profileImage = PlaceHolderImages.find(p => p.id === 'profile-picture');
+  const defaultProfileImage = PlaceHolderImages.find(p => p.id === 'profile-picture');
   const [userData, setUserData] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -42,6 +44,7 @@ const Hero = () => {
         setUserData({
             name: userDoc.name || 'Raghab',
             heroDescription: userDoc.heroDescription || 'Crafting modern digital experiences...',
+            imageUrl: userDoc.imageUrl,
             socials: socials
         });
 
@@ -59,6 +62,8 @@ const Hero = () => {
 
     return () => unsubscribe();
   }, []);
+
+  const profileImageSrc = userData?.imageUrl || defaultProfileImage?.imageUrl;
 
   return (
     <section id="home" className="relative w-full h-screen min-h-[700px] flex items-center justify-center overflow-hidden">
@@ -122,14 +127,14 @@ const Hero = () => {
            )}
         </div>
         <div className="relative w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96">
-          {profileImage && (
+          {profileImageSrc && (
             <Image
-              src={profileImage.imageUrl}
-              alt={profileImage.description}
+              src={profileImageSrc}
+              alt={userData?.name || 'Profile picture'}
               fill
               priority
               className="rounded-full object-cover border-8 border-background/50 shadow-2xl"
-              data-ai-hint={profileImage.imageHint}
+              data-ai-hint={defaultProfileImage?.imageHint}
             />
           )}
           <div className="absolute inset-0 rounded-full border-4 border-primary/50 animate-pulse"></div>

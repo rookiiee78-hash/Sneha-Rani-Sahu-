@@ -15,20 +15,7 @@ const Hero = () => {
         <div className="absolute top-0 left-0 w-full h-24 bg-gradient-to-b from-background to-transparent z-10"></div>
         <div className="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-background to-transparent z-10"></div>
 
-      <div className="container relative z-20 mx-auto flex h-full flex-col items-center justify-center gap-8 px-4 text-center md:flex-row-reverse md:justify-between md:text-left">
-        <div className="relative w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96">
-          {profileImage && (
-            <Image
-              src={profileImage.imageUrl}
-              alt={profileImage.description}
-              fill
-              priority
-              className="rounded-full object-cover border-8 border-background/50 shadow-2xl"
-              data-ai-hint={profileImage.imageHint}
-            />
-          )}
-          <div className="absolute inset-0 rounded-full border-4 border-primary/50 animate-pulse"></div>
-        </div>
+      <div className="container relative z-20 mx-auto flex h-full flex-col items-center justify-center gap-8 px-4 text-center md:flex-row md:justify-between md:text-left">
         <div className="max-w-2xl">
           <Badge variant="outline" className='mb-4 text-sm py-1 px-3'>
             <span className="mr-2">👋</span> Hey, I'm Raghab
@@ -59,6 +46,19 @@ const Hero = () => {
                     <Linkedin className="h-5 w-5 hover:text-primary transition-colors" />
                 </Link>
            </div>
+        </div>
+        <div className="relative w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96">
+          {profileImage && (
+            <Image
+              src={profileImage.imageUrl}
+              alt={profileImage.description}
+              fill
+              priority
+              className="rounded-full object-cover border-8 border-background/50 shadow-2xl"
+              data-ai-hint={profileImage.imageHint}
+            />
+          )}
+          <div className="absolute inset-0 rounded-full border-4 border-primary/50 animate-pulse"></div>
         </div>
       </div>
     </section>

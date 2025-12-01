@@ -28,6 +28,7 @@ import {
   Star,
   MessageSquare,
   PenSquare,
+  Award,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -130,6 +131,11 @@ export default function AdminLayout({
               <SidebarMenuItem>
                 <SidebarMenuButton href="/admin/projects" asChild isActive={isActive('/admin/projects')}>
                     <Link href="/admin/projects"><Briefcase/>Projects</Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton href="/admin/certificates" asChild isActive={isActive('/admin/certificates')}>
+                    <Link href="/admin/certificates"><Award/>Certificates</Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
                <SidebarMenuItem>

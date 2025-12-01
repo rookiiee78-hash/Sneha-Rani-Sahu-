@@ -34,10 +34,18 @@ type Skill = {
   createdAt?: any;
 };
 
+// Helper to convert skill name to a potential Lucide icon name (e.g., "Next.js" -> "Nextjs")
+const toPascalCase = (str: string) => {
+    return str
+      .replace(/[^a-zA-Z0-9]+(.)?/g, (match, chr) => chr ? chr.toUpperCase() : '')
+      .replace(/^./, (match) => match.toUpperCase());
+};
+
+
 export default function AdminSkillsPage() {
   const { user, loading: userLoading } = useUser();
   const [skills, setSkills] = useState<Skill[]>([]);
-  const [newSkill, setNewSkill] = useState({ name: '', level: 50, description: '', icon: '' });
+  const [newSkill, setNewSkill] = useState({ name: '', level: 50, description: '' });
   const [loadingData, setLoadingData] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [isSaving, setIsSaving] = useState<string | null>(null);
@@ -76,10 +84,10 @@ export default function AdminSkillsPage() {
         name: newSkill.name,
         level: newSkill.level,
         description: newSkill.description,
-        icon: newSkill.icon,
+        icon: toPascalCase(newSkill.name),
         createdAt: serverTimestamp(),
       });
-      setNewSkill({ name: '', level: 50, description: '', icon: '' });
+      setNewSkill({ name: '', level: 50, description: '' });
       toast({
         title: 'Skill Added',
         description: `"${newSkill.name}" has been added to your skills.`,
@@ -92,7 +100,7 @@ export default function AdminSkillsPage() {
     }
   };
   
-  const handleSkillChange = (id: string, field: 'name' | 'level' | 'description' | 'icon', value: string | number) => {
+  const handleSkillChange = (id: string, field: 'name' | 'level' | 'description', value: string | number) => {
     setSkills(skills => skills.map(skill => skill.id === id ? { ...skill, [field]: value } : skill));
   }
 
@@ -106,7 +114,9 @@ export default function AdminSkillsPage() {
     try {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { id: skillId, createdAt, ...dataToSave } = skill;
-      await updateDoc(docRef, dataToSave);
+      const updatedData = { ...dataToSave, icon: toPascalCase(skill.name) };
+
+      await updateDoc(docRef, updatedData);
       toast({
         title: 'Skill Updated',
         description: `The skill has been updated successfully.`
@@ -153,23 +163,13 @@ export default function AdminSkillsPage() {
         <CardContent>
           <form onSubmit={handleAddSkill} className="space-y-4">
             <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-                 <div className="space-y-2">
+                 <div className="space-y-2 md:col-span-2">
                     <Label htmlFor="new-skill-name">Skill Name</Label>
                     <Input
                         id="new-skill-name"
-                        placeholder="e.g., React"
+                        placeholder="e.g., React, Next.js, Figma"
                         value={newSkill.name}
                         onChange={(e) => setNewSkill(prev => ({...prev, name: e.target.value}))}
-                        disabled={isAdding}
-                    />
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="new-skill-icon">Icon Name</Label>
-                    <Input
-                        id="new-skill-icon"
-                        placeholder="e.g., Figma (from lucide-react)"
-                        value={newSkill.icon}
-                        onChange={(e) => setNewSkill(prev => ({...prev, icon: e.target.value}))}
                         disabled={isAdding}
                     />
                 </div>
@@ -221,20 +221,12 @@ export default function AdminSkillsPage() {
                         <li key={skill.id} className="rounded-md border bg-secondary/50 p-4 space-y-4">
                            <div className="space-y-4">
                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
+                                <div className="space-y-2 col-span-2">
                                     <Label htmlFor={`skill-name-${skill.id}`}>Skill Name</Label>
                                     <Input
                                         id={`skill-name-${skill.id}`}
                                         value={skill.name}
                                         onChange={(e) => handleSkillChange(skill.id, 'name', e.target.value)}
-                                    />
-                               </div>
-                               <div className="space-y-2">
-                                    <Label htmlFor={`skill-icon-${skill.id}`}>Icon Name</Label>
-                                    <Input
-                                        id={`skill-icon-${skill.id}`}
-                                        value={skill.icon || ''}
-                                        onChange={(e) => handleSkillChange(skill.id, 'icon', e.target.value)}
                                     />
                                </div>
                                </div>

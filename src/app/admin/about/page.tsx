@@ -9,9 +9,12 @@ import { useToast } from '@/hooks/use-toast';
 import { doc, getDoc, setDoc, getFirestore } from 'firebase/firestore';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Input } from '@/components/ui/input';
 
 export default function AdminAboutPage() {
   const { user, loading: userLoading } = useUser();
+  const [name, setName] = useState('');
+  const [heroDescription, setHeroDescription] = useState('');
   const [bio, setBio] = useState('');
   const [loadingData, setLoadingData] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -20,16 +23,19 @@ export default function AdminAboutPage() {
 
   useEffect(() => {
     if (user) {
-      const fetchBio = async () => {
+      const fetchUserData = async () => {
         setLoadingData(true);
         const userDocRef = doc(db, 'users', user.uid);
         const userDoc = await getDoc(userDocRef);
         if (userDoc.exists()) {
-          setBio(userDoc.data().bio || '');
+          const data = userDoc.data();
+          setName(data.name || 'Raghab');
+          setHeroDescription(data.heroDescription || 'Crafting modern digital experiences...');
+          setBio(data.bio || '');
         }
         setLoadingData(false);
       };
-      fetchBio();
+      fetchUserData();
     }
   }, [user, db]);
 
@@ -46,17 +52,17 @@ export default function AdminAboutPage() {
     setIsSaving(true);
     try {
       const userDocRef = doc(db, 'users', user.uid);
-      await setDoc(userDocRef, { bio }, { merge: true });
+      await setDoc(userDocRef, { name, heroDescription, bio }, { merge: true });
       toast({
         title: 'Success!',
-        description: 'Your bio has been updated successfully.',
+        description: 'Your information has been updated successfully.',
       });
     } catch (error) {
-      console.error('Error saving bio:', error);
+      console.error('Error saving user data:', error);
       toast({
         variant: 'destructive',
         title: 'Uh oh!',
-        description: 'Something went wrong while saving your bio.',
+        description: 'Something went wrong while saving your information.',
       });
     } finally {
       setIsSaving(false);
@@ -70,9 +76,19 @@ export default function AdminAboutPage() {
           <Skeleton className="h-8 w-1/2" />
           <Skeleton className="h-4 w-3/4" />
         </CardHeader>
-        <CardContent className="space-y-4">
-          <Skeleton className="h-6 w-1/4" />
-          <Skeleton className="h-24 w-full" />
+        <CardContent className="space-y-6">
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-16 w-full" />
+          </div>
+           <div className="space-y-2">
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-24 w-full" />
+          </div>
           <Skeleton className="h-10 w-24" />
         </CardContent>
       </Card>
@@ -83,12 +99,31 @@ export default function AdminAboutPage() {
     <div>
       <Card>
         <CardHeader>
-          <CardTitle>Manage About Section</CardTitle>
+          <CardTitle>Manage General Information</CardTitle>
           <CardDescription>
-            Update the content for your &quot;About Me&quot; section here. This will be reflected on your public-facing page.
+            Update your personal details. This will be reflected across your public-facing site.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-6">
+          <div className="grid w-full gap-1.5">
+            <Label htmlFor="name">Display Name</Label>
+            <Input
+              id="name"
+              placeholder="Your display name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+          <div className="grid w-full gap-1.5">
+            <Label htmlFor="heroDescription">Hero Description</Label>
+             <Textarea
+              id="heroDescription"
+              placeholder="A short, catchy description for your hero section..."
+              value={heroDescription}
+              onChange={(e) => setHeroDescription(e.target.value)}
+              className="min-h-[100px]"
+            />
+          </div>
           <div className="grid w-full gap-1.5">
             <Label htmlFor="bio">Your Bio</Label>
             <Textarea

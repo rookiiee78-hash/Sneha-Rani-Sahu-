@@ -1,12 +1,64 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Link from 'next/link';
 import { Github, Linkedin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { collection, onSnapshot, query, limit, getDocs } from 'firebase/firestore';
+import { getFirestore } from 'firebase/firestore';
+import { Skeleton } from '../ui/skeleton';
+
+type UserData = {
+  name: string;
+  heroDescription: string;
+  socials?: { github?: string; linkedin?: string };
+};
 
 const Hero = () => {
   const profileImage = PlaceHolderImages.find(p => p.id === 'profile-picture');
+  const [userData, setUserData] = useState<UserData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const db = getFirestore();
+    const usersColRef = query(collection(db, 'users'), limit(1));
+
+    const unsubscribe = onSnapshot(usersColRef, async (userSnapshot) => {
+      if (!userSnapshot.empty) {
+        const userId = userSnapshot.docs[0].id;
+        const userDoc = userSnapshot.docs[0].data();
+        
+        const contactColRef = query(collection(db, 'users', userId, 'contact'), limit(1));
+        const contactSnapshot = await getDocs(contactColRef);
+        
+        let socials = {};
+        if(!contactSnapshot.empty) {
+            socials = contactSnapshot.docs[0].data();
+        }
+
+        setUserData({
+            name: userDoc.name || 'Raghab',
+            heroDescription: userDoc.heroDescription || 'Crafting modern digital experiences...',
+            socials: socials
+        });
+
+      } else {
+         setUserData({
+            name: 'Raghab',
+            heroDescription: 'Crafting modern digital experiences with clean design and powerful functionality.'
+         })
+      }
+      setLoading(false);
+    }, (error) => {
+      console.error("Error fetching data:", error);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   return (
     <section id="home" className="relative w-full h-screen min-h-[700px] flex items-center justify-center overflow-hidden">
@@ -17,18 +69,31 @@ const Hero = () => {
 
       <div className="container relative z-20 mx-auto flex h-full flex-col items-center justify-center gap-8 px-4 text-center md:flex-row md:justify-between md:text-left">
         <div className="max-w-2xl">
-          <Badge variant="outline" className='mb-4 text-sm py-1 px-3'>
-            <span className="mr-2">👋</span> Hey, I'm Raghab
-          </Badge>
+          {loading ? (
+             <Skeleton className="h-8 w-48 mb-4" />
+          ) : (
+             <Badge variant="outline" className='mb-4 text-sm py-1 px-3'>
+                <span className="mr-2">👋</span> Hey, I'm {userData?.name || 'Raghab'}
+             </Badge>
+          )}
+
           <h1 className="font-headline text-5xl font-bold tracking-tighter sm:text-6xl md:text-7xl lg:text-8xl">
             <span className="relative">
                 Web Developer<span className="animate-pulse">|</span>
                 <span className="absolute -bottom-4 left-0 right-0 h-1.5 bg-gradient-to-r from-primary via-accent to-primary rounded-full"></span>
             </span>
           </h1>
-          <p className="mt-8 max-w-lg text-lg text-muted-foreground sm:text-xl">
-            Crafting modern digital experiences with clean design and powerful functionality.
-          </p>
+          {loading ? (
+            <div className='mt-8 space-y-2'>
+                <Skeleton className='h-6 w-full' />
+                <Skeleton className='h-6 w-2/3' />
+            </div>
+          ) : (
+            <p className="mt-8 max-w-lg text-lg text-muted-foreground sm:text-xl">
+                {userData?.heroDescription}
+            </p>
+          )}
+
           <div className="mt-8 flex gap-4 justify-center md:justify-start">
             <Button asChild size="lg" className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-bold">
               <Link href="#contact">Get In Touch</Link>
@@ -37,15 +102,24 @@ const Hero = () => {
               <Link href="#projects">Browse Projects</Link>
             </Button>
           </div>
-           <div className="mt-8 flex items-center justify-center md:justify-start gap-4 text-muted-foreground">
-                <span>Follow me:</span>
-                <Link href="#" aria-label="GitHub">
-                    <Github className="h-5 w-5 hover:text-primary transition-colors" />
-                </Link>
-                 <Link href="#" aria-label="LinkedIn">
-                    <Linkedin className="h-5 w-5 hover:text-primary transition-colors" />
-                </Link>
-           </div>
+
+          {loading ? (
+             <Skeleton className='h-8 w-40 mt-8' />
+          ) : (
+            <div className="mt-8 flex items-center justify-center md:justify-start gap-4 text-muted-foreground">
+                    <span>Follow me:</span>
+                    {userData?.socials?.github && (
+                        <Link href={userData.socials.github} aria-label="GitHub" target='_blank'>
+                            <Github className="h-5 w-5 hover:text-primary transition-colors" />
+                        </Link>
+                    )}
+                    {userData?.socials?.linkedin && (
+                        <Link href={userData.socials.linkedin} aria-label="LinkedIn" target='_blank'>
+                            <Linkedin className="h-5 w-5 hover:text-primary transition-colors" />
+                        </Link>
+                    )}
+            </div>
+           )}
         </div>
         <div className="relative w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96">
           {profileImage && (

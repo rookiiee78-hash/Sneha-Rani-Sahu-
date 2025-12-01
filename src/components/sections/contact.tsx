@@ -1,0 +1,158 @@
+"use client";
+
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useToast } from "@/hooks/use-toast";
+import { submitContactForm } from "@/app/actions";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Github, Linkedin, Twitter } from "lucide-react";
+import Link from "next/link";
+
+const formSchema = z.object({
+  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
+  email: z.string().email({ message: "Please enter a valid email address." }),
+  message: z.string().min(10, { message: "Message must be at least 10 characters." }),
+});
+
+type FormData = z.infer<typeof formSchema>;
+
+const socialLinks = [
+  { name: "GitHub", icon: Github, url: "#" },
+  { name: "LinkedIn", icon: Linkedin, url: "#" },
+  { name: "Twitter", icon: Twitter, url: "#" },
+];
+
+export default function Contact() {
+  const { toast } = useToast();
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      message: "",
+    },
+  });
+
+  const onSubmit = async (data: FormData) => {
+    const result = await submitContactForm(data);
+    if (result.success) {
+      toast({
+        title: "Message Sent!",
+        description: "Thank you for reaching out. I will get back to you shortly.",
+      });
+      form.reset();
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        description: result.message || "There was a problem with your request.",
+      });
+    }
+  };
+
+  return (
+    <section id="contact" className="bg-secondary py-16 sm:py-24">
+      <div className="container mx-auto px-4 md:px-6">
+        <div className="mx-auto max-w-3xl text-center">
+          <div className="inline-block rounded-lg bg-primary px-3 py-1 text-sm text-primary-foreground mb-4">
+            Contact
+          </div>
+          <h2 className="font-headline text-3xl font-bold tracking-tighter sm:text-4xl">
+            Let's Get in Touch
+          </h2>
+          <p className="mt-4 text-muted-foreground">
+            Have a question or want to work together? My email is rtujetjew@example.com
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-12 lg:grid-cols-5">
+          <div className="lg:col-span-2">
+            <h3 className="font-headline text-xl font-semibold">Contact Information</h3>
+            <p className="mt-2 text-muted-foreground">
+              Feel free to reach out through the form or connect with me on social media.
+            </p>
+            <div className="mt-8 space-y-4">
+                <p className="flex items-center gap-3">
+                    <strong>Email:</strong> <span>rtujetjew@example.com</span>
+                </p>
+                <div className="flex items-center gap-3">
+                    <strong>Socials:</strong>
+                    <div className="flex gap-3">
+                    {socialLinks.map((social) => (
+                        <Button key={social.name} variant="outline" size="icon" asChild>
+                            <Link href={social.url} target="_blank" aria-label={social.name}>
+                                <social.icon className="h-4 w-4" />
+                            </Link>
+                        </Button>
+                    ))}
+                    </div>
+                </div>
+            </div>
+          </div>
+          <div className="lg:col-span-3">
+            <Card>
+              <CardHeader>
+                <CardTitle>Send me a message</CardTitle>
+                <CardDescription>I'll get back to you as soon as possible.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <FormField
+                      control={form.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Full Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Your Name" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Email Address</FormLabel>
+                          <FormControl>
+                            <Input placeholder="you@example.com" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="message"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Message</FormLabel>
+                          <FormControl>
+                            <Textarea placeholder="Your message..." className="min-h-[120px]" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <Button type="submit" disabled={form.formState.isSubmitting}>
+                      {form.formState.isSubmitting ? "Sending..." : "Send Message"}
+                    </Button>
+                  </form>
+                </Form>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

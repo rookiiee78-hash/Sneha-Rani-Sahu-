@@ -42,11 +42,6 @@ export default function AdminLayout({
   const { user, loading } = useUser();
   const router = useRouter();
   const isMobile = useIsMobile();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -60,7 +55,7 @@ export default function AdminLayout({
     router.push('/login');
   };
   
-  if (loading || !user || !mounted) {
+  if (loading || !user) {
     return (
         <div className="flex h-screen w-full">
         {!isMobile && (

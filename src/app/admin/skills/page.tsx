@@ -37,6 +37,7 @@ export default function AdminSkillsPage() {
   const [newSkill, setNewSkill] = useState({ name: '', level: 50 });
   const [loadingData, setLoadingData] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
+  const [isSaving, setIsSaving] = useState<string | null>(null);
   const { toast } = useToast();
   const db = getFirestore();
 
@@ -86,22 +87,34 @@ export default function AdminSkillsPage() {
     }
   };
   
-  const handleUpdateSkill = async (id: string, level: number) => {
+  const handleSkillChange = (id: string, field: 'name' | 'level', value: string | number) => {
+    setSkills(skills => skills.map(skill => skill.id === id ? { ...skill, [field]: value } : skill));
+  }
+
+  const handleSaveSkill = async (id: string) => {
     if (!skillsCollectionRef) return;
+    const skill = skills.find(s => s.id === id);
+    if (!skill) return;
+
+    setIsSaving(id);
     const docRef = doc(skillsCollectionRef, id);
     try {
-      await updateDoc(docRef, { level });
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { id: skillId, createdAt, ...dataToSave } = skill;
+      await updateDoc(docRef, dataToSave);
       toast({
         title: 'Skill Updated',
-        description: `The proficiency level has been updated.`
+        description: `The skill has been updated successfully.`
       });
     } catch (error) {
         console.error("Error updating skill:", error);
         toast({
             variant: "destructive",
             title: "Error",
-            description: "Could not update the skill level.",
+            description: "Could not update the skill.",
         });
+    } finally {
+      setIsSaving(null);
     }
   }
 
@@ -168,33 +181,42 @@ export default function AdminSkillsPage() {
       <Card>
         <CardHeader>
             <CardTitle>Your Skills</CardTitle>
-            <CardDescription>Drag the slider to set your proficiency for each skill.</CardDescription>
+            <CardDescription>Edit skill names, drag the slider to set proficiency, and save your changes.</CardDescription>
         </CardHeader>
         <CardContent>
             {loadingData ? (
                 <div className="space-y-6">
-                    {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
+                    {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
                 </div>
             ) : skills.length === 0 ? (
                 <p className="text-muted-foreground text-center">No skills added yet.</p>
             ) : (
-                <ul className="space-y-6">
+                <ul className="space-y-4">
                     {skills.map((skill) => (
-                        <li key={skill.id} className="grid grid-cols-6 items-center gap-4 rounded-md border bg-secondary p-4">
-                           <div className="col-span-2">
-                             <span className="font-medium">{skill.name}</span>
+                        <li key={skill.id} className="rounded-md border bg-secondary/50 p-4 space-y-4">
+                           <div className="grid md:grid-cols-2 gap-4 items-end">
+                                <div className="space-y-2">
+                                    <Label htmlFor={`skill-name-${skill.id}`}>Skill Name</Label>
+                                    <Input
+                                        id={`skill-name-${skill.id}`}
+                                        value={skill.name}
+                                        onChange={(e) => handleSkillChange(skill.id, 'name', e.target.value)}
+                                    />
+                               </div>
+                                <div className="space-y-2">
+                                    <Label>Proficiency: {skill.level}%</Label>
+                                    <Slider
+                                        value={[skill.level]}
+                                        onValueChange={(value) => handleSkillChange(skill.id, 'level', value[0])}
+                                        max={100}
+                                        step={1}
+                                    />
+                                </div>
                            </div>
-                            <div className="col-span-3 flex items-center gap-4">
-                               <Slider
-                                    defaultValue={[skill.level]}
-                                    max={100}
-                                    step={1}
-                                    onValueCommit={(value) => handleUpdateSkill(skill.id, value[0])}
-                                    className="flex-1"
-                                />
-                                <span className="text-sm font-semibold w-12 text-right">{skill.level}%</span>
-                            </div>
-                             <div className="col-span-1 flex justify-end">
+                           <div className='flex justify-between items-center'>
+                                <Button onClick={() => handleSaveSkill(skill.id)} disabled={isSaving === skill.id} size="sm">
+                                    {isSaving === skill.id ? 'Saving...' : 'Save Skill'}
+                                </Button>
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
                                         <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive hover:bg-destructive/10 h-8 w-8">
@@ -216,7 +238,7 @@ export default function AdminSkillsPage() {
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
                                 </AlertDialog>
-                            </div>
+                           </div>
                         </li>
                     ))}
                 </ul>

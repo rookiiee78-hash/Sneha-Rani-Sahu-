@@ -30,13 +30,14 @@ type Skill = {
   name: string;
   level: number;
   description: string;
+  icon: string;
   createdAt?: any;
 };
 
 export default function AdminSkillsPage() {
   const { user, loading: userLoading } = useUser();
   const [skills, setSkills] = useState<Skill[]>([]);
-  const [newSkill, setNewSkill] = useState({ name: '', level: 50, description: '' });
+  const [newSkill, setNewSkill] = useState({ name: '', level: 50, description: '', icon: '' });
   const [loadingData, setLoadingData] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [isSaving, setIsSaving] = useState<string | null>(null);
@@ -75,9 +76,10 @@ export default function AdminSkillsPage() {
         name: newSkill.name,
         level: newSkill.level,
         description: newSkill.description,
+        icon: newSkill.icon,
         createdAt: serverTimestamp(),
       });
-      setNewSkill({ name: '', level: 50, description: '' });
+      setNewSkill({ name: '', level: 50, description: '', icon: '' });
       toast({
         title: 'Skill Added',
         description: `"${newSkill.name}" has been added to your skills.`,
@@ -90,7 +92,7 @@ export default function AdminSkillsPage() {
     }
   };
   
-  const handleSkillChange = (id: string, field: 'name' | 'level' | 'description', value: string | number) => {
+  const handleSkillChange = (id: string, field: 'name' | 'level' | 'description' | 'icon', value: string | number) => {
     setSkills(skills => skills.map(skill => skill.id === id ? { ...skill, [field]: value } : skill));
   }
 
@@ -150,7 +152,7 @@ export default function AdminSkillsPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleAddSkill} className="space-y-4">
-            <div className='space-y-4'>
+            <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
                  <div className="space-y-2">
                     <Label htmlFor="new-skill-name">Skill Name</Label>
                     <Input
@@ -162,6 +164,16 @@ export default function AdminSkillsPage() {
                     />
                 </div>
                  <div className="space-y-2">
+                    <Label htmlFor="new-skill-icon">Icon Name</Label>
+                    <Input
+                        id="new-skill-icon"
+                        placeholder="e.g., Figma (from lucide-react)"
+                        value={newSkill.icon}
+                        onChange={(e) => setNewSkill(prev => ({...prev, icon: e.target.value}))}
+                        disabled={isAdding}
+                    />
+                </div>
+                 <div className="space-y-2 md:col-span-2">
                     <Label htmlFor="new-skill-description">Description</Label>
                     <Textarea
                         id="new-skill-description"
@@ -171,7 +183,7 @@ export default function AdminSkillsPage() {
                         disabled={isAdding}
                     />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2 md:col-span-2">
                     <Label htmlFor="new-skill-level">Proficiency Level: {newSkill.level}%</Label>
                     <Slider
                         id="new-skill-level"
@@ -194,7 +206,7 @@ export default function AdminSkillsPage() {
       <Card>
         <CardHeader>
             <CardTitle>Your Skills</CardTitle>
-            <CardDescription>Edit skill names, drag the slider to set proficiency, and save your changes.</CardDescription>
+            <CardDescription>Edit skill details and proficiency, then save your changes.</CardDescription>
         </CardHeader>
         <CardContent>
             {loadingData ? (
@@ -208,6 +220,7 @@ export default function AdminSkillsPage() {
                     {skills.map((skill) => (
                         <li key={skill.id} className="rounded-md border bg-secondary/50 p-4 space-y-4">
                            <div className="space-y-4">
+                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor={`skill-name-${skill.id}`}>Skill Name</Label>
                                     <Input
@@ -215,6 +228,15 @@ export default function AdminSkillsPage() {
                                         value={skill.name}
                                         onChange={(e) => handleSkillChange(skill.id, 'name', e.target.value)}
                                     />
+                               </div>
+                               <div className="space-y-2">
+                                    <Label htmlFor={`skill-icon-${skill.id}`}>Icon Name</Label>
+                                    <Input
+                                        id={`skill-icon-${skill.id}`}
+                                        value={skill.icon || ''}
+                                        onChange={(e) => handleSkillChange(skill.id, 'icon', e.target.value)}
+                                    />
+                               </div>
                                </div>
                                <div className="space-y-2">
                                     <Label htmlFor={`skill-description-${skill.id}`}>Description</Label>

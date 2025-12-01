@@ -1,18 +1,19 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Monitor } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 import { collection, onSnapshot, query, limit, getDocs, orderBy } from 'firebase/firestore';
 import { getFirestore } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
+import { DynamicIcon } from '../ui/dynamic-icon';
 
 type Skill = {
   id: string;
   name: string;
   level: number;
   description: string;
+  icon?: string;
 };
 
 const Skills = () => {
@@ -62,7 +63,7 @@ const Skills = () => {
                 <Card key={i} className="bg-secondary p-6">
                     <div className='flex items-center justify-between mb-4'>
                         <div className='flex items-center gap-4'>
-                            <Skeleton className='h-8 w-8' />
+                            <Skeleton className='h-8 w-8 rounded-full' />
                             <Skeleton className='h-5 w-32' />
                         </div>
                         <Skeleton className='h-5 w-10' />
@@ -84,7 +85,7 @@ const Skills = () => {
                   <CardContent className="p-0">
                       <div className="flex items-center justify-between mb-2">
                           <div className='flex items-center gap-3'>
-                            <Monitor className="h-6 w-6 text-primary" />
+                            <DynamicIcon name={skill.icon} className="h-6 w-6 text-primary" />
                             <p className="font-semibold">{skill.name}</p>
                           </div>
                           <span className="text-sm font-bold text-primary">{skill.level}%</span>

@@ -161,10 +161,13 @@ export default function AdminLayout({
               {sidebarContent}
           </Sidebar>
           <SidebarInset>
+            <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-6">
+                <SidebarTrigger className='md:hidden' />
+                <div className="w-full flex-1">
+                    {/* You can add header content here if needed, like a search bar */}
+                </div>
+            </header>
             <main className="flex-1 p-4 md:p-8 bg-secondary/50">
-              <div className="flex items-center justify-end md:justify-end mb-4">
-                 <SidebarTrigger className='md:hidden' />
-              </div>
               {children}
             </main>
           </SidebarInset>

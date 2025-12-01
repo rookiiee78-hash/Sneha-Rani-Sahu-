@@ -12,6 +12,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
 import { useUser } from '@/firebase/auth/use-user';
 import { useEffect } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -49,16 +50,27 @@ export default function LoginPage() {
   
   if (userLoading || user) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <div className="text-center">
-            <p>Loading...</p>
-        </div>
-      </div>
+        <Card className="w-full max-w-sm">
+            <CardHeader>
+                <Skeleton className="h-8 w-1/2" />
+                <Skeleton className="h-4 w-3/4" />
+            </CardHeader>
+            <CardContent className="grid gap-4">
+                <div className="grid gap-2">
+                    <Skeleton className="h-5 w-16" />
+                    <Skeleton className="h-10 w-full" />
+                </div>
+                <div className="grid gap-2">
+                    <Skeleton className="h-5 w-16" />
+                    <Skeleton className="h-10 w-full" />
+                </div>
+                <Skeleton className="h-10 w-full" />
+            </CardContent>
+        </Card>
     );
   }
 
   return (
-    <div className="flex h-screen w-full items-center justify-center bg-background">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-2xl">Admin Login</CardTitle>
@@ -102,6 +114,5 @@ export default function LoginPage() {
           </form>
         </CardContent>
       </Card>
-    </div>
   );
 }

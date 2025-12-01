@@ -33,9 +33,10 @@ type Certificate = {
   year: string;
   category: 'Technical' | 'Soft Skill' | 'Award';
   imageUrl: string;
+  createdAt?: any;
 };
 
-const emptyCertificate: Omit<Certificate, 'id'> = {
+const emptyCertificate: Omit<Certificate, 'id' | 'createdAt'> = {
   title: '',
   issuer: '',
   year: new Date().getFullYear().toString(),
@@ -63,7 +64,7 @@ export default function AdminCertificatesPage() {
       const unsubscribe = onSnapshot(q, (snapshot) => {
         const certsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Certificate));
         setCertificates(certsData);
-        // Initialize URL inputs
+        
         const initialInputs: Record<string, string> = {};
         certsData.forEach(cert => {
             initialInputs[cert.id] = cert.imageUrl || '';
@@ -72,13 +73,14 @@ export default function AdminCertificatesPage() {
         setLoadingData(false);
       }, (error) => {
         console.error("Error fetching certificates:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch certificates.' });
         setLoadingData(false);
       });
       return () => unsubscribe();
-    } else {
+    } else if (!userLoading) {
         setLoadingData(false);
     }
-  }, [certificatesCollectionRef]);
+  }, [certificatesCollectionRef, userLoading, toast]);
 
   const handleAddCertificate = async () => {
     if (!certificatesCollectionRef) return;
@@ -98,7 +100,7 @@ export default function AdminCertificatesPage() {
     }
   };
 
-  const handleCertificateChange = (id: string, field: keyof Omit<Certificate, 'id' | 'imageUrl'>, value: string) => {
+  const handleCertificateChange = (id: string, field: keyof Omit<Certificate, 'id' | 'imageUrl' | 'createdAt'>, value: string) => {
     setCertificates(certs => certs.map(cert => cert.id === id ? { ...cert, [field]: value } : cert));
   };
   
@@ -117,7 +119,8 @@ export default function AdminCertificatesPage() {
     const certificate = certificates.find(cert => cert.id === id);
     if (!certificate) return;
     
-    const { id: certId, ...dataToSave } = certificate;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { id: certId, createdAt, ...dataToSave } = certificate;
     const docRef = doc(certificatesCollectionRef, id);
 
     try {
@@ -136,13 +139,6 @@ export default function AdminCertificatesPage() {
     const docRef = doc(certificatesCollectionRef, id);
     try {
       await deleteDoc(docRef);
-      // Also remove from local state
-      setCertificates(certs => certs.filter(cert => cert.id !== id));
-      setUrlInputs(prev => {
-        const newInputs = { ...prev };
-        delete newInputs[id];
-        return newInputs;
-      });
       toast({ title: 'Certificate Deleted', description: 'The certificate has been removed.' });
     } catch (error) {
       console.error('Error deleting certificate:', error);
@@ -263,5 +259,3 @@ export default function AdminCertificatesPage() {
     </div>
   );
 }
-
-    

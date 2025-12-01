@@ -1,20 +1,45 @@
-import { Briefcase } from 'lucide-react';
+
+'use client';
+
+import { useEffect, useState } from 'react';
+import { collection, onSnapshot, query, limit, getDocs, orderBy } from 'firebase/firestore';
+import { getFirestore } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
+
+type Experience = {
+  id: string;
+  title: string;
+  company: string;
+  startDate: string;
+  endDate: string;
+  description: string;
+};
 
 const Experience = () => {
-  const experiences = [
-    {
-      title: 'Senior Web Developer',
-      details: 'Tech Solutions Inc. | 2022 - Present',
-      year: '2022 - Present',
-      description: 'Leading front-end development for client projects, focusing on React, Next.js, and modern CSS frameworks. Responsible for mentoring junior developers and implementing best practices.',
-    },
-    {
-      title: 'Junior Web Developer',
-      details: 'Creative Agency | 2020 - 2022',
-      year: '2020 - 2022',
-      description: 'Developed and maintained client websites using WordPress, JavaScript, and PHP. Gained foundational skills in web development and client communication.',
-    },
-  ];
+  const [experiences, setExperiences] = useState<Experience[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const db = getFirestore();
+    const usersColRef = query(collection(db, 'users'), limit(1));
+
+    const unsubscribe = onSnapshot(usersColRef, async (userSnapshot) => {
+      if (!userSnapshot.empty) {
+        const userId = userSnapshot.docs[0].id;
+        const expColRef = query(collection(db, 'users', userId, 'experiences'), orderBy('endDate', 'desc'));
+        
+        const expSnapshot = await getDocs(expColRef);
+        const expData = expSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Experience));
+        setExperiences(expData);
+      }
+      setLoading(false);
+    }, (error) => {
+      console.error("Error fetching data:", error);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   return (
     <section id="experience" className="py-16 sm:py-24">
@@ -30,55 +55,87 @@ const Experience = () => {
             A summary of where I've made my mark.
           </p>
         </div>
-        <div className="relative mt-12">
-          <div
-            className="absolute left-1/2 top-0 h-full w-0.5 -translate-x-1/2 bg-border"
-            aria-hidden="true"
-          ></div>
-          {experiences.map((exp, index) => (
-            <div key={index} className="relative mb-12">
-              <div className="flex items-center">
-                <div className="z-10 flex w-1/2 justify-end pr-8">
-                  {index % 2 === 0 && (
-                     <div className="w-full max-w-sm rounded-lg bg-card p-6 shadow-md transition-shadow hover:shadow-lg bg-secondary">
-                        <h3 className="font-headline text-xl font-semibold">{exp.title}</h3>
-                        <p className="mt-1 text-sm font-medium text-primary">{exp.details}</p>
-                        <p className="mt-2 text-muted-foreground">{exp.description}</p>
+
+        {loading ? (
+           <div className="relative mt-12">
+             <div className="absolute left-1/2 top-0 h-full w-0.5 -translate-x-1/2 bg-border" aria-hidden="true"></div>
+             <div className="relative mb-12">
+                <div className="flex items-center">
+                    <div className="z-10 flex w-1/2 justify-end pr-8">
+                       <Skeleton className="h-32 w-full max-w-sm" />
                     </div>
-                  )}
+                    <div className="absolute left-1/2 top-1/2 z-20 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-background bg-primary"></div>
+                    <div className="flex w-1/2 justify-start pl-8">
+                        <Skeleton className="h-8 w-24" />
+                    </div>
                 </div>
-                <div className="absolute left-1/2 top-1/2 z-20 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-background bg-primary"></div>
-                <div className="flex w-1/2 justify-start pl-8">
-                  {index % 2 !== 0 ? (
-                    <div className="w-full max-w-sm rounded-lg bg-card p-6 shadow-md transition-shadow hover:shadow-lg bg-secondary">
-                      <h3 className="font-headline text-xl font-semibold">{exp.title}</h3>
-                      <p className="mt-1 text-sm font-medium text-primary">{exp.details}</p>
-                      <p className="mt-2 text-muted-foreground">{exp.description}</p>
+             </div>
+             <div className="relative mb-12">
+                <div className="flex items-center">
+                    <div className="z-10 flex w-1/2 justify-end pr-8">
+                       <Skeleton className="h-8 w-24" />
                     </div>
-                  ) : (
-                    <div className="w-full max-w-sm text-left">
-                       <p className="font-semibold text-primary">{exp.year}</p>
+                    <div className="absolute left-1/2 top-1/2 z-20 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-background bg-primary"></div>
+                    <div className="flex w-1/2 justify-start pl-8">
+                        <Skeleton className="h-32 w-full max-w-sm" />
                     </div>
-                  )}
                 </div>
-              </div>
-               {index % 2 !== 0 && (
+             </div>
+           </div>
+        ) : experiences.length === 0 ? (
+          <div className="mt-12 text-center text-muted-foreground">
+            <p>No work experience has been added yet.</p>
+          </div>
+        ) : (
+          <div className="relative mt-12">
+            <div
+              className="absolute left-1/2 top-0 h-full w-0.5 -translate-x-1/2 bg-border"
+              aria-hidden="true"
+            ></div>
+            {experiences.map((exp, index) => (
+              <div key={exp.id} className="relative mb-12">
                 <div className="flex items-center">
                   <div className="z-10 flex w-1/2 justify-end pr-8">
-                    <div className="w-full max-w-sm text-right">
-                       <p className="font-semibold text-primary">{exp.year}</p>
-                    </div>
+                    {index % 2 === 0 && (
+                      <div className="w-full max-w-sm rounded-lg bg-card p-6 shadow-md transition-shadow hover:shadow-lg bg-secondary">
+                          <h3 className="font-headline text-xl font-semibold">{exp.title}</h3>
+                          <p className="mt-1 text-sm font-medium text-primary">{exp.company}</p>
+                          <p className="mt-2 text-muted-foreground">{exp.description}</p>
+                      </div>
+                    )}
                   </div>
-                  <div className="w-1/2"/>
+                  <div className="absolute left-1/2 top-1/2 z-20 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-background bg-primary"></div>
+                  <div className="flex w-1/2 justify-start pl-8">
+                    {index % 2 !== 0 ? (
+                      <div className="w-full max-w-sm rounded-lg bg-card p-6 shadow-md transition-shadow hover:shadow-lg bg-secondary">
+                        <h3 className="font-headline text-xl font-semibold">{exp.title}</h3>
+                        <p className="mt-1 text-sm font-medium text-primary">{exp.company}</p>
+                        <p className="mt-2 text-muted-foreground">{exp.description}</p>
+                      </div>
+                    ) : (
+                      <div className="w-full max-w-sm text-left">
+                        <p className="font-semibold text-primary">{exp.startDate} - {exp.endDate}</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
-               )}
-            </div>
-          ))}
-        </div>
+                {index % 2 !== 0 && (
+                  <div className="flex items-center">
+                    <div className="z-10 flex w-1/2 justify-end pr-8">
+                      <div className="w-full max-w-sm text-right">
+                        <p className="font-semibold text-primary">{exp.startDate} - {exp.endDate}</p>
+                      </div>
+                    </div>
+                    <div className="w-1/2"/>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
 };
-
 
 export default Experience;

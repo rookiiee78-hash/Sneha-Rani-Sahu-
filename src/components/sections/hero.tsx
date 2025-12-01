@@ -35,7 +35,7 @@ const Hero = () => {
           </Badge>
           <h1 className="font-headline text-5xl font-bold tracking-tighter sm:text-6xl md:text-7xl lg:text-8xl">
             <span className="relative">
-                Web Develo<span className="animate-pulse">|</span>
+                Web Developer<span className="animate-pulse">|</span>
                 <span className="absolute -bottom-4 left-0 right-0 h-1.5 bg-gradient-to-r from-primary via-accent to-primary rounded-full"></span>
             </span>
           </h1>

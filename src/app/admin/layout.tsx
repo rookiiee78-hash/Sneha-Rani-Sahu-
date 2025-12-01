@@ -34,6 +34,30 @@ import Link from 'next/link';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Skeleton } from '@/components/ui/skeleton';
 
+function AdminSkeleton() {
+    const isMobile = useIsMobile();
+    return (
+        <div className="flex h-screen w-full">
+            {!isMobile && (
+                <div className="w-64 border-r p-4">
+                    <Skeleton className="h-10 w-3/4 mb-8" />
+                    <div className="space-y-4">
+                        <Skeleton className="h-8 w-full" />
+                        <Skeleton className="h-8 w-full" />
+                        <Skeleton className="h-8 w-full" />
+                        <Skeleton className="h-8 w-full" />
+                    </div>
+                </div>
+            )}
+            <div className="flex-1 p-8">
+                <Skeleton className="h-12 w-1/4 mb-8" />
+                <Skeleton className="h-64 w-full" />
+            </div>
+        </div>
+    );
+}
+
+
 export default function AdminLayout({
   children,
 }: {
@@ -59,25 +83,7 @@ export default function AdminLayout({
   };
   
   if (loading || !user) {
-    return (
-        <div className="flex h-screen w-full">
-        {!isMobile && (
-            <div className="w-64 border-r p-4">
-                <Skeleton className="h-10 w-3/4 mb-8" />
-                <div className="space-y-4">
-                    <Skeleton className="h-8 w-full" />
-                    <Skeleton className="h-8 w-full" />
-                    <Skeleton className="h-8 w-full" />
-                    <Skeleton className="h-8 w-full" />
-                </div>
-            </div>
-        )}
-        <div className="flex-1 p-8">
-            <Skeleton className="h-12 w-1/4 mb-8" />
-            <Skeleton className="h-64 w-full" />
-        </div>
-        </div>
-    );
+    return <AdminSkeleton />;
   }
 
   const sidebarContent = (

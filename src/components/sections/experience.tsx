@@ -41,6 +41,38 @@ const Experience = () => {
     return () => unsubscribe();
   }, []);
 
+  const TimelineItem = ({ exp, index }: { exp: Experience; index: number }) => {
+    const isLeft = index % 2 === 0;
+
+    const CardContent = () => (
+        <div className="w-full max-w-sm rounded-lg bg-card p-6 shadow-md transition-shadow hover:shadow-lg bg-secondary">
+            <h3 className="font-headline text-xl font-semibold">{exp.title}</h3>
+            <p className="mt-1 text-sm font-medium text-primary">{exp.company}</p>
+            <p className="mt-2 text-muted-foreground">{exp.description}</p>
+        </div>
+    );
+    
+    const DateContent = () => (
+        <div className={`w-full max-w-sm ${isLeft ? 'text-left' : 'text-right'}`}>
+            <p className="font-semibold text-primary">{exp.startDate} - {exp.endDate}</p>
+        </div>
+    );
+
+    return (
+        <div className="relative">
+            <div className="flex items-center">
+                <div className={`z-10 flex w-1/2 ${isLeft ? 'justify-end pr-8' : 'justify-start pl-8'}`}>
+                    {isLeft ? <CardContent /> : <DateContent />}
+                </div>
+                <div className="absolute left-1/2 top-1/2 z-20 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-background bg-primary"></div>
+                <div className={`z-10 flex w-1/2 ${isLeft ? 'justify-start pl-8' : 'justify-end pr-8'}`}>
+                     {!isLeft ? <CardContent /> : <DateContent />}
+                </div>
+            </div>
+        </div>
+    );
+  };
+
   return (
     <section id="experience" className="py-16 sm:py-24">
       <div className="container mx-auto px-4 md:px-6">
@@ -57,9 +89,9 @@ const Experience = () => {
         </div>
 
         {loading ? (
-           <div className="relative mt-12">
+           <div className="relative mt-12 space-y-12">
              <div className="absolute left-1/2 top-0 h-full w-0.5 -translate-x-1/2 bg-border" aria-hidden="true"></div>
-             <div className="relative mb-12">
+             <div className="relative">
                 <div className="flex items-center">
                     <div className="z-10 flex w-1/2 justify-end pr-8">
                        <Skeleton className="h-32 w-full max-w-sm" />
@@ -70,13 +102,13 @@ const Experience = () => {
                     </div>
                 </div>
              </div>
-             <div className="relative mb-12">
+             <div className="relative">
                 <div className="flex items-center">
-                    <div className="z-10 flex w-1/2 justify-end pr-8">
+                    <div className="z-10 flex w-1/2 justify-start pl-8">
                        <Skeleton className="h-8 w-24" />
                     </div>
                     <div className="absolute left-1/2 top-1/2 z-20 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-background bg-primary"></div>
-                    <div className="flex w-1/2 justify-start pl-8">
+                    <div className="flex w-1/2 justify-end pr-8">
                         <Skeleton className="h-32 w-full max-w-sm" />
                     </div>
                 </div>
@@ -92,45 +124,11 @@ const Experience = () => {
               className="absolute left-1/2 top-0 h-full w-0.5 -translate-x-1/2 bg-border"
               aria-hidden="true"
             ></div>
-            {experiences.map((exp, index) => (
-              <div key={exp.id} className="relative mb-12">
-                <div className="flex items-center">
-                  <div className="z-10 flex w-1/2 justify-end pr-8">
-                    {index % 2 === 0 && (
-                      <div className="w-full max-w-sm rounded-lg bg-card p-6 shadow-md transition-shadow hover:shadow-lg bg-secondary">
-                          <h3 className="font-headline text-xl font-semibold">{exp.title}</h3>
-                          <p className="mt-1 text-sm font-medium text-primary">{exp.company}</p>
-                          <p className="mt-2 text-muted-foreground">{exp.description}</p>
-                      </div>
-                    )}
-                  </div>
-                  <div className="absolute left-1/2 top-1/2 z-20 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-background bg-primary"></div>
-                  <div className="flex w-1/2 justify-start pl-8">
-                    {index % 2 !== 0 ? (
-                      <div className="w-full max-w-sm rounded-lg bg-card p-6 shadow-md transition-shadow hover:shadow-lg bg-secondary">
-                        <h3 className="font-headline text-xl font-semibold">{exp.title}</h3>
-                        <p className="mt-1 text-sm font-medium text-primary">{exp.company}</p>
-                        <p className="mt-2 text-muted-foreground">{exp.description}</p>
-                      </div>
-                    ) : (
-                      <div className="w-full max-w-sm text-left">
-                        <p className="font-semibold text-primary">{exp.startDate} - {exp.endDate}</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-                {index % 2 !== 0 && (
-                  <div className="flex items-center">
-                    <div className="z-10 flex w-1/2 justify-end pr-8">
-                      <div className="w-full max-w-sm text-right">
-                        <p className="font-semibold text-primary">{exp.startDate} - {exp.endDate}</p>
-                      </div>
-                    </div>
-                    <div className="w-1/2"/>
-                  </div>
-                )}
-              </div>
-            ))}
+            <div className='relative space-y-12'>
+                {experiences.map((exp, index) => (
+                    <TimelineItem key={exp.id} exp={exp} index={index} />
+                ))}
+            </div>
           </div>
         )}
       </div>

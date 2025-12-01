@@ -3,7 +3,7 @@
 
 import { useUser } from '@/firebase/auth/use-user';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import {
   Sidebar,
   SidebarContent,
@@ -17,18 +17,16 @@ import {
   SidebarGroup,
   SidebarGroupLabel,
 } from '@/components/ui/sidebar';
-import { Button } from '@/components/ui/button';
 import { getAuth, signOut } from 'firebase/auth';
 import {
   Briefcase,
   Home,
   LayoutDashboard,
   LogOut,
-  Settings,
   User as UserIcon,
   Book,
   Star,
-  MessageSquare
+  MessageSquare,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useIsMobile } from '@/hooks/use-mobile';

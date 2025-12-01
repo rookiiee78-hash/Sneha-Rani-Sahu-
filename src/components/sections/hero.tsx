@@ -14,6 +14,7 @@ import { Skeleton } from '../ui/skeleton';
 
 type UserData = {
   name: string;
+  heroTitle: string;
   heroDescription: string;
   imageUrl?: string;
   socials?: { github?: string; linkedin?: string };
@@ -43,6 +44,7 @@ const Hero = () => {
 
         setUserData({
             name: userDoc.name || 'Raghab',
+            heroTitle: userDoc.heroTitle || 'Web Developer',
             heroDescription: userDoc.heroDescription || 'Crafting modern digital experiences...',
             imageUrl: userDoc.imageUrl,
             socials: socials
@@ -51,6 +53,7 @@ const Hero = () => {
       } else {
          setUserData({
             name: 'Raghab',
+            heroTitle: 'Web Developer',
             heroDescription: 'Crafting modern digital experiences with clean design and powerful functionality.'
          })
       }
@@ -81,13 +84,16 @@ const Hero = () => {
                 <span className="mr-2">👋</span> Hey, I'm {userData?.name || 'Raghab'}
              </Badge>
           )}
-
-          <h1 className="font-headline text-5xl font-bold tracking-tighter sm:text-6xl md:text-7xl lg:text-8xl">
-            <span className="relative">
-                Web Developer<span className="animate-pulse">|</span>
-                <span className="absolute -bottom-4 left-0 right-0 h-1.5 bg-gradient-to-r from-primary via-accent to-primary rounded-full"></span>
-            </span>
-          </h1>
+          {loading ? (
+            <Skeleton className="h-24 w-full" />
+          ) : (
+            <h1 className="font-headline text-5xl font-bold tracking-tighter sm:text-6xl md:text-7xl lg:text-8xl">
+                <span className="relative">
+                    {userData?.heroTitle}<span className="animate-pulse">|</span>
+                    <span className="absolute -bottom-4 left-0 right-0 h-1.5 bg-gradient-to-r from-primary via-accent to-primary rounded-full"></span>
+                </span>
+            </h1>
+          )}
           {loading ? (
             <div className='mt-8 space-y-2'>
                 <Skeleton className='h-6 w-full' />

@@ -16,6 +16,7 @@ import Image from 'next/image';
 export default function AdminAboutPage() {
   const { user, loading: userLoading } = useUser();
   const [name, setName] = useState('');
+  const [heroTitle, setHeroTitle] = useState('');
   const [heroDescription, setHeroDescription] = useState('');
   const [bio, setBio] = useState('');
   const [imageUrl, setImageUrl] = useState('');
@@ -33,6 +34,7 @@ export default function AdminAboutPage() {
         if (userDoc.exists()) {
           const data = userDoc.data();
           setName(data.name || 'Raghab');
+          setHeroTitle(data.heroTitle || 'Web Developer');
           setHeroDescription(data.heroDescription || 'Crafting modern digital experiences...');
           setBio(data.bio || '');
           setImageUrl(data.imageUrl || '');
@@ -56,7 +58,7 @@ export default function AdminAboutPage() {
     setIsSaving(true);
     try {
       const userDocRef = doc(db, 'users', user.uid);
-      await setDoc(userDocRef, { name, heroDescription, bio, imageUrl }, { merge: true });
+      await setDoc(userDocRef, { name, heroTitle, heroDescription, bio, imageUrl }, { merge: true });
       toast({
         title: 'Success!',
         description: 'Your information has been updated successfully.',
@@ -86,6 +88,10 @@ export default function AdminAboutPage() {
             <Skeleton className="h-10 w-full" />
           </div>
           <div className="space-y-2">
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+           <div className="space-y-2">
             <Skeleton className="h-6 w-1/4" />
             <Skeleton className="h-10 w-full" />
           </div>
@@ -120,6 +126,15 @@ export default function AdminAboutPage() {
               placeholder="Your display name"
               value={name}
               onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+          <div className="grid w-full gap-1.5">
+            <Label htmlFor="heroTitle">Hero Title</Label>
+            <Input
+              id="heroTitle"
+              placeholder="e.g. Web Developer"
+              value={heroTitle}
+              onChange={(e) => setHeroTitle(e.target.value)}
             />
           </div>
           <div className="grid w-full gap-1.5">

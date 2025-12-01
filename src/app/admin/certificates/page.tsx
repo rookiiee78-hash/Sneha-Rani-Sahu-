@@ -21,7 +21,7 @@ import {
   orderBy,
 } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
-import { PlusCircle, Trash2 } from 'lucide-react';
+import { Link, PlusCircle, Trash2 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import Image from 'next/image';
@@ -46,6 +46,7 @@ const emptyCertificate: Omit<Certificate, 'id'> = {
 export default function AdminCertificatesPage() {
   const { user, loading: userLoading } = useUser();
   const [certificates, setCertificates] = useState<Certificate[]>([]);
+  const [urlInputs, setUrlInputs] = useState<Record<string, string>>({});
   const [loadingData, setLoadingData] = useState(true);
   const [isSaving, setIsSaving] = useState<string | null>(null);
   const { toast } = useToast();
@@ -62,6 +63,12 @@ export default function AdminCertificatesPage() {
       const unsubscribe = onSnapshot(q, (snapshot) => {
         const certsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Certificate));
         setCertificates(certsData);
+        // Initialize URL inputs
+        const initialInputs: Record<string, string> = {};
+        certsData.forEach(cert => {
+            initialInputs[cert.id] = cert.imageUrl || '';
+        });
+        setUrlInputs(initialInputs);
         setLoadingData(false);
       }, (error) => {
         console.error("Error fetching certificates:", error);
@@ -76,10 +83,11 @@ export default function AdminCertificatesPage() {
   const handleAddCertificate = async () => {
     if (!certificatesCollectionRef) return;
     try {
-      await addDoc(certificatesCollectionRef, {
+      const newDocRef = await addDoc(certificatesCollectionRef, {
         ...emptyCertificate,
         createdAt: serverTimestamp(),
       });
+       setUrlInputs(prev => ({ ...prev, [newDocRef.id]: '' }));
       toast({
         title: 'New Certificate Added',
         description: 'A new blank certificate has been created. You can edit it now.',
@@ -90,8 +98,17 @@ export default function AdminCertificatesPage() {
     }
   };
 
-  const handleCertificateChange = (id: string, field: keyof Omit<Certificate, 'id'>, value: string) => {
+  const handleCertificateChange = (id: string, field: keyof Omit<Certificate, 'id' | 'imageUrl'>, value: string) => {
     setCertificates(certs => certs.map(cert => cert.id === id ? { ...cert, [field]: value } : cert));
+  };
+  
+  const handleUrlInputChange = (id: string, value: string) => {
+    setUrlInputs(prev => ({ ...prev, [id]: value }));
+  };
+
+  const handleSetUrl = (id: string) => {
+    const newUrl = urlInputs[id] || '';
+    setCertificates(certs => certs.map(cert => cert.id === id ? { ...cert, imageUrl: newUrl } : cert));
   };
   
   const handleSaveCertificate = async (id: string) => {
@@ -119,6 +136,13 @@ export default function AdminCertificatesPage() {
     const docRef = doc(certificatesCollectionRef, id);
     try {
       await deleteDoc(docRef);
+      // Also remove from local state
+      setCertificates(certs => certs.filter(cert => cert.id !== id));
+      setUrlInputs(prev => {
+        const newInputs = { ...prev };
+        delete newInputs[id];
+        return newInputs;
+      });
       toast({ title: 'Certificate Deleted', description: 'The certificate has been removed.' });
     } catch (error) {
       console.error('Error deleting certificate:', error);
@@ -197,7 +221,7 @@ export default function AdminCertificatesPage() {
                     </div>
                     <div className="space-y-1">
                     <Label htmlFor={`category-${cert.id}`}>Category</Label>
-                    <Select value={cert.category} onValueChange={(value) => handleCertificateChange(cert.id, 'category', value)}>
+                    <Select value={cert.category} onValueChange={(value) => handleCertificateChange(cert.id, 'category', value as any)}>
                         <SelectTrigger id={`category-${cert.id}`}>
                         <SelectValue placeholder="Select category" />
                         </SelectTrigger>
@@ -209,16 +233,22 @@ export default function AdminCertificatesPage() {
                     </Select>
                     </div>
                 </div>
-                <Card className="p-4">
-                    <CardTitle className="text-md mb-4">Certificate Image</CardTitle>
+                <Card className="p-4 space-y-4">
+                    <CardTitle className="text-md">Certificate Image</CardTitle>
                     {cert.imageUrl && (
-                    <div className='relative h-48 w-full mb-4 rounded-md border bg-muted/20 flex items-center justify-center'>
+                    <div className='relative h-48 w-full rounded-md border bg-muted/20 flex items-center justify-center overflow-hidden'>
                         <Image src={cert.imageUrl} alt={cert.title || "Certificate Preview"} fill style={{objectFit: "contain"}} className='p-2' />
                     </div>
                     )}
-                    <div className="space-y-1">
-                      <Label htmlFor={`imageUrl-${cert.id}`}>Or upload from a URL</Label>
-                      <Input id={`imageUrl-${cert.id}`} value={cert.imageUrl} placeholder="https://example.com/image.png" onChange={(e) => handleCertificateChange(cert.id, 'imageUrl', e.target.value)} />
+                    <div className="space-y-2">
+                      <Label htmlFor={`imageUrl-${cert.id}`} className="flex items-center gap-2 text-muted-foreground">
+                        <Link className="h-4 w-4" /> 
+                        <span>Or upload from a URL</span>
+                      </Label>
+                      <div className="flex gap-2">
+                        <Input id={`imageUrl-${cert.id}`} value={urlInputs[cert.id] || ''} placeholder="https://example.com/image.png" onChange={(e) => handleUrlInputChange(cert.id, e.target.value)} />
+                        <Button variant="secondary" onClick={() => handleSetUrl(cert.id)}>Set URL</Button>
+                      </div>
                     </div>
                 </Card>
 
@@ -233,3 +263,5 @@ export default function AdminCertificatesPage() {
     </div>
   );
 }
+
+    

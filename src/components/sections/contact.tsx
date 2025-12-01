@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useToast } from "@/hooks/use-toast";
 import { submitContactForm } from "@/app/actions";
 import { useEffect, useState } from 'react';
-import { getFirestore, collection, query, limit, getDocs } from 'firebase/firestore';
+import { getFirestore, collection, query, limit, getDocs, onSnapshot } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { Button } from "@/components/ui/button";

@@ -5,6 +5,8 @@ import { getFirestore, type Firestore } from 'firebase/firestore';
 import { firebaseConfig } from './config';
 
 export * from './provider';
+export * from './auth/use-user';
+
 
 let app: FirebaseApp;
 let auth: Auth;

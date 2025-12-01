@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -72,12 +73,13 @@ const Certificates = () => {
             {certificates.map((cert) => (
               <Card key={cert.id} className="group flex flex-col overflow-hidden rounded-lg shadow-lg transition-all duration-300 hover:shadow-primary/20 bg-secondary">
                 {cert.imageUrl && (
-                    <div className="relative h-48 w-full overflow-hidden">
+                    <div className="relative h-48 w-full overflow-hidden bg-muted/20">
                         <Image
                             src={cert.imageUrl}
                             alt={cert.title}
                             fill
-                            className="object-contain transition-transform duration-300 group-hover:scale-105"
+                            style={{objectFit: "contain"}}
+                            className="p-2 transition-transform duration-300 group-hover:scale-105"
                         />
                     </div>
                 )}

@@ -211,11 +211,11 @@ export default function AdminCertificatesPage() {
                 </div>
                  <div className="space-y-1">
                   <Label htmlFor={`imageUrl-${cert.id}`}>Certificate Image URL</Label>
-                  <Input id={`imageUrl-${cert.id}`} value={cert.imageUrl} onChange={(e) => handleCertificateChange(cert.id, 'imageUrl', e.target.value)} />
+                  <Input id={`imageUrl-${cert.id}`} value={cert.imageUrl} placeholder="https://example.com/image.png" onChange={(e) => handleCertificateChange(cert.id, 'imageUrl', e.target.value)} />
                 </div>
                 {cert.imageUrl && (
-                    <div className='relative h-48 w-full mt-2'>
-                        <Image src={cert.imageUrl} alt={cert.title} layout="fill" objectFit="contain" className='rounded-md border' />
+                    <div className='relative h-48 w-full mt-2 rounded-md border bg-muted/20 flex items-center justify-center'>
+                        <Image src={cert.imageUrl} alt={cert.title || "Certificate Preview"} fill style={{objectFit: "contain"}} className='p-2' />
                     </div>
                 )}
                 <Button onClick={() => handleSaveCertificate(cert.id)} disabled={isSaving === cert.id}>

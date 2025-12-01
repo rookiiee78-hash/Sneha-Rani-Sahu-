@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Monitor } from 'lucide-react';
 import { collection, onSnapshot, query, limit, getDocs, orderBy } from 'firebase/firestore';
 import { getFirestore } from 'firebase/firestore';
@@ -12,6 +12,7 @@ type Skill = {
   id: string;
   name: string;
   level: number;
+  description: string;
 };
 
 const Skills = () => {
@@ -66,6 +67,7 @@ const Skills = () => {
                         </div>
                         <Skeleton className='h-5 w-10' />
                     </div>
+                    <Skeleton className="h-4 w-full mb-2" />
                     <Skeleton className="h-4 w-full" />
                 </Card>
             ))
@@ -80,14 +82,15 @@ const Skills = () => {
                 className="group p-6 shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1 bg-secondary border-border/50"
               >
                   <CardContent className="p-0">
-                      <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center justify-between mb-2">
                           <div className='flex items-center gap-3'>
                             <Monitor className="h-6 w-6 text-primary" />
                             <p className="font-semibold">{skill.name}</p>
                           </div>
                           <span className="text-sm font-bold text-primary">{skill.level}%</span>
                       </div>
-                      <Progress value={skill.level} className="h-2" />
+                      <Progress value={skill.level} className="h-2 mb-4" />
+                       <p className="text-sm text-muted-foreground mt-2">{skill.description}</p>
                   </CardContent>
               </Card>
             ))

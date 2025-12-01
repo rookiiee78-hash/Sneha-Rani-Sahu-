@@ -23,18 +23,20 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { PlusCircle, Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Slider } from '@/components/ui/slider';
+import { Textarea } from '@/components/ui/textarea';
 
 type Skill = {
   id: string;
   name: string;
   level: number;
+  description: string;
   createdAt?: any;
 };
 
 export default function AdminSkillsPage() {
   const { user, loading: userLoading } = useUser();
   const [skills, setSkills] = useState<Skill[]>([]);
-  const [newSkill, setNewSkill] = useState({ name: '', level: 50 });
+  const [newSkill, setNewSkill] = useState({ name: '', level: 50, description: '' });
   const [loadingData, setLoadingData] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [isSaving, setIsSaving] = useState<string | null>(null);
@@ -72,9 +74,10 @@ export default function AdminSkillsPage() {
       await addDoc(skillsCollectionRef, {
         name: newSkill.name,
         level: newSkill.level,
+        description: newSkill.description,
         createdAt: serverTimestamp(),
       });
-      setNewSkill({ name: '', level: 50 });
+      setNewSkill({ name: '', level: 50, description: '' });
       toast({
         title: 'Skill Added',
         description: `"${newSkill.name}" has been added to your skills.`,
@@ -87,7 +90,7 @@ export default function AdminSkillsPage() {
     }
   };
   
-  const handleSkillChange = (id: string, field: 'name' | 'level', value: string | number) => {
+  const handleSkillChange = (id: string, field: 'name' | 'level' | 'description', value: string | number) => {
     setSkills(skills => skills.map(skill => skill.id === id ? { ...skill, [field]: value } : skill));
   }
 
@@ -147,7 +150,7 @@ export default function AdminSkillsPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleAddSkill} className="space-y-4">
-            <div className='grid md:grid-cols-2 gap-4'>
+            <div className='space-y-4'>
                  <div className="space-y-2">
                     <Label htmlFor="new-skill-name">Skill Name</Label>
                     <Input
@@ -155,6 +158,16 @@ export default function AdminSkillsPage() {
                         placeholder="e.g., React"
                         value={newSkill.name}
                         onChange={(e) => setNewSkill(prev => ({...prev, name: e.target.value}))}
+                        disabled={isAdding}
+                    />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="new-skill-description">Description</Label>
+                    <Textarea
+                        id="new-skill-description"
+                        placeholder="e.g., Building dynamic user interfaces"
+                        value={newSkill.description}
+                        onChange={(e) => setNewSkill(prev => ({...prev, description: e.target.value}))}
                         disabled={isAdding}
                     />
                 </div>
@@ -186,7 +199,7 @@ export default function AdminSkillsPage() {
         <CardContent>
             {loadingData ? (
                 <div className="space-y-6">
-                    {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
+                    {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-40 w-full" />)}
                 </div>
             ) : skills.length === 0 ? (
                 <p className="text-muted-foreground text-center">No skills added yet.</p>
@@ -194,13 +207,21 @@ export default function AdminSkillsPage() {
                 <ul className="space-y-4">
                     {skills.map((skill) => (
                         <li key={skill.id} className="rounded-md border bg-secondary/50 p-4 space-y-4">
-                           <div className="grid md:grid-cols-2 gap-4 items-end">
+                           <div className="space-y-4">
                                 <div className="space-y-2">
                                     <Label htmlFor={`skill-name-${skill.id}`}>Skill Name</Label>
                                     <Input
                                         id={`skill-name-${skill.id}`}
                                         value={skill.name}
                                         onChange={(e) => handleSkillChange(skill.id, 'name', e.target.value)}
+                                    />
+                               </div>
+                               <div className="space-y-2">
+                                    <Label htmlFor={`skill-description-${skill.id}`}>Description</Label>
+                                    <Textarea
+                                        id={`skill-description-${skill.id}`}
+                                        value={skill.description}
+                                        onChange={(e) => handleSkillChange(skill.id, 'description', e.target.value)}
                                     />
                                </div>
                                 <div className="space-y-2">

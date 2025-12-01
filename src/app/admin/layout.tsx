@@ -2,7 +2,7 @@
 'use client';
 
 import { useUser } from '@/firebase/auth/use-user';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import {
   Sidebar,
@@ -27,6 +27,7 @@ import {
   Book,
   Star,
   MessageSquare,
+  PenSquare,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -40,6 +41,9 @@ export default function AdminLayout({
   const { user, loading } = useUser();
   const router = useRouter();
   const isMobile = useIsMobile();
+  const pathname = usePathname();
+
+  const isActive = (href: string) => pathname === href;
 
   useEffect(() => {
     if (!loading && !user) {
@@ -88,7 +92,7 @@ export default function AdminLayout({
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton href="/admin" asChild>
+              <SidebarMenuButton href="/admin" asChild isActive={isActive('/admin')}>
                 <Link href="/admin">
                   <LayoutDashboard />
                   Dashboard
@@ -109,33 +113,28 @@ export default function AdminLayout({
             <SidebarGroupLabel>Content</SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton href="#">
-                    <UserIcon/>
-                    About
+                <SidebarMenuButton href="/admin/about" asChild isActive={isActive('/admin/about')}>
+                    <Link href="/admin/about"><UserIcon/>About</Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton href="#">
-                    <Book/>
-                    Experience
+                <SidebarMenuButton href="/admin/experience" asChild isActive={isActive('/admin/experience')}>
+                    <Link href="/admin/experience"><PenSquare/>Experience</Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton href="#">
-                    <Star/>
-                    Skills
+                <SidebarMenuButton href="/admin/skills" asChild isActive={isActive('/admin/skills')}>
+                   <Link href="/admin/skills"><Star/>Skills</Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton href="#">
-                    <Briefcase/>
-                    Projects
+                <SidebarMenuButton href="/admin/projects" asChild isActive={isActive('/admin/projects')}>
+                    <Link href="/admin/projects"><Briefcase/>Projects</Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
                <SidebarMenuItem>
-                <SidebarMenuButton href="#">
-                    <MessageSquare/>
-                    Contact
+                <SidebarMenuButton href="/admin/contact" asChild isActive={isActive('/admin/contact')}>
+                    <Link href="/admin/contact"><MessageSquare/>Contact</Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
@@ -164,7 +163,6 @@ export default function AdminLayout({
             <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-6">
                 <SidebarTrigger className='md:hidden' />
                 <div className="w-full flex-1">
-                    {/* You can add header content here if needed, like a search bar */}
                 </div>
             </header>
             <main className="flex-1 p-4 md:p-8 bg-secondary/50">

@@ -4,8 +4,8 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useToast } from "@/hooks/use-toast";
-import { submitContactForm } from "@/app/actions";
-import { useEffect, useState } from 'react';
+import emailjs from "@emailjs/browser";
+import { useEffect, useState, useRef } from 'react';
 import { getFirestore, collection, query, limit, getDocs, onSnapshot } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -39,6 +39,8 @@ export default function Contact() {
       message: "",
     },
   });
+
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     const db = getFirestore();
@@ -76,19 +78,27 @@ export default function Contact() {
     { name: "Twitter", icon: Twitter, url: contactData.twitter },
   ].filter(link => link.url && link.url !== '#');
 
-  const onSubmit = async (data: FormData) => {
-    const result = await submitContactForm(data);
-    if (result.success) {
+  const onSubmit = async () => {
+    if (!formRef.current) return;
+
+    try {
+      await emailjs.sendForm(
+        'service_6081svo',
+        'template_0ucojlp',
+        formRef.current,
+        'USBmbp7D67SzPZccb'
+      );
       toast({
         title: "Message Sent!",
         description: "Thank you for reaching out. I will get back to you shortly.",
       });
       form.reset();
-    } else {
+    } catch (error) {
+      console.error('FAILED...', error);
       toast({
         variant: "destructive",
         title: "Uh oh! Something went wrong.",
-        description: result.message || "There was a problem with your request.",
+        description: "There was a problem with your request.",
       });
     }
   };
@@ -153,7 +163,7 @@ export default function Contact() {
               </CardHeader>
               <CardContent>
                 <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  <form ref={formRef} onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                     <FormField
                       control={form.control}
                       name="name"

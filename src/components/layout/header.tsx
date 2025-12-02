@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Menu, X, User, Star, Heart, Briefcase, Mail, FileText, Award } from 'lucide-react';
+import { Menu, User, Star, Briefcase, Mail, FileText, Award } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
@@ -12,7 +12,7 @@ const navLinks = [
   { href: '#home', label: 'Home', icon: User },
   { href: '#about', label: 'About', icon: Star },
   { href: '#experience', label: 'Experience', icon: FileText },
-  { href: '#skills', label: 'Skills', icon: Heart },
+  { href: '#skills', label: 'Skills', icon: Star },
   { href: '#projects', label: 'Projects', icon: Briefcase },
   { href: '#certificates', label: 'Certificates', icon: Award },
   { href: '#contact', label: 'Contact', icon: Mail },
@@ -22,28 +22,45 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSheetOpen, setSheetOpen] = useState(false);
   const isMobile = useIsMobile();
+  const [activeLink, setActiveLink] = useState('#home');
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
+
+      const sections = navLinks.map(link => document.querySelector(link.href));
+      let currentSection = '#home';
+      sections.forEach(section => {
+        if (section && window.scrollY >= (section as HTMLElement).offsetTop - 100) {
+          currentSection = `#${section.id}`;
+        }
+      });
+      setActiveLink(currentSection);
     };
+
     window.addEventListener('scroll', handleScroll);
+    handleScroll(); 
+
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const closeSheet = () => setSheetOpen(false);
 
-  const NavContent = () => (
-    <nav className={cn("flex items-center gap-2", isMobile && "flex-col items-start gap-4")}>
+  const NavContent = ({ isMobileLayout = false }: { isMobileLayout?: boolean }) => (
+    <nav className={cn("flex items-center gap-1", isMobileLayout && "flex-col items-start gap-2")}>
       {navLinks.map((link) => (
-        <Button key={link.href} variant="ghost" size="icon" asChild>
+        <Button key={link.href} variant="ghost" asChild>
         <Link
           href={link.href}
           onClick={closeSheet}
-          aria-label={link.label}
-          className="text-sm font-medium transition-colors text-foreground/80 hover:text-primary"
+          data-active={activeLink === link.href}
+          className={cn(
+            "text-sm font-medium transition-colors text-foreground/70 hover:text-primary data-[active=true]:text-primary data-[active=true]:font-semibold",
+            isMobileLayout ? "flex w-full items-center justify-start gap-2 rounded-md p-2 text-base" : "px-3 py-2"
+          )}
         >
-          <link.icon className="h-5 w-5" />
+          <link.icon className={cn("h-5 w-5", !isMobileLayout && "hidden")} />
+          <span>{link.label}</span>
         </Link>
         </Button>
       ))}
@@ -53,32 +70,31 @@ export default function Header() {
   return (
     <header
       className={cn(
-        'sticky top-0 z-50 w-full transition-all duration-300',
-        isMobile ? 'bg-background/95 backdrop-blur-sm' : 'bg-transparent',
-        isScrolled && !isMobile ? 'border-b border-border/40 bg-background/95 backdrop-blur-sm' : ''
+        'sticky top-0 z-50 w-full border-b border-transparent transition-all duration-300',
+        isScrolled || isMobile ? 'border-border/40 bg-background/95 backdrop-blur-sm' : 'bg-transparent'
       )}
     >
-      <div className="container mx-auto flex h-16 items-center justify-center px-4 md:px-6">
+      <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
+        <Link href="#home" className="font-headline text-xl font-bold text-primary">
+          Raghab
+        </Link>
+
         {isMobile ? (
-            <div className="flex w-full justify-end">
-                <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
-                    <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                        <Menu className="h-6 w-6" />
-                        <span className="sr-only">Open navigation menu</span>
-                    </Button>
-                    </SheetTrigger>
-                    <SheetContent side="right" className="w-[280px] p-6">
-                    <div className="flex flex-col gap-8">
-                        <NavContent />
-                    </div>
-                    </SheetContent>
-                </Sheet>
-            </div>
+          <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
+              <SheetTrigger asChild>
+              <Button variant="ghost" size="icon">
+                  <Menu className="h-6 w-6" />
+                  <span className="sr-only">Open navigation menu</span>
+              </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[280px] p-6">
+                  <div className="mt-8 flex flex-col gap-4">
+                      <NavContent isMobileLayout />
+                  </div>
+              </SheetContent>
+          </Sheet>
         ) : (
-          <div className='flex justify-center items-center w-full'>
-            <NavContent />
-          </div>
+          <NavContent />
         )}
       </div>
     </header>

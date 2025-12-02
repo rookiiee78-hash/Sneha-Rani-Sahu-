@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { doc, getDoc, setDoc, getFirestore } from 'firebase/firestore';
+import { doc, setDoc, getFirestore, onSnapshot } from 'firebase/firestore';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
@@ -27,12 +27,11 @@ export default function AdminAboutPage() {
 
   useEffect(() => {
     if (user) {
-      const fetchUserData = async () => {
-        setLoadingData(true);
-        const userDocRef = doc(db, 'users', user.uid);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists()) {
-          const data = userDoc.data();
+      setLoadingData(true);
+      const userDocRef = doc(db, 'users', user.uid);
+      const unsubscribe = onSnapshot(userDocRef, (doc) => {
+        if (doc.exists()) {
+          const data = doc.data();
           setName(data.name || 'Raghab');
           setHeroTitle(data.heroTitle || 'Web Developer');
           setHeroDescription(data.heroDescription || 'Crafting modern digital experiences...');
@@ -40,10 +39,15 @@ export default function AdminAboutPage() {
           setImageUrl(data.imageUrl || '');
         }
         setLoadingData(false);
-      };
-      fetchUserData();
+      }, (error) => {
+        console.error("Error fetching user data:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch your data.' });
+        setLoadingData(false);
+      });
+
+      return () => unsubscribe();
     }
-  }, [user, db]);
+  }, [user, db, toast]);
 
   const handleSave = async () => {
     if (!user) {

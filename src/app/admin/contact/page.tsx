@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { doc, getDoc, setDoc, getFirestore } from 'firebase/firestore';
+import { doc, setDoc, getFirestore, onSnapshot } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AdminContactPage() {
@@ -23,22 +23,27 @@ export default function AdminContactPage() {
 
   useEffect(() => {
     if (user) {
-      const fetchContactData = async () => {
-        setLoadingData(true);
-        const contactDocRef = doc(db, 'users', user.uid, 'contact', 'details');
-        const contactDoc = await getDoc(contactDocRef);
-        if (contactDoc.exists()) {
-          const data = contactDoc.data();
+      setLoadingData(true);
+      const contactDocRef = doc(db, 'users', user.uid, 'contact', 'details');
+      
+      const unsubscribe = onSnapshot(contactDocRef, (doc) => {
+        if (doc.exists()) {
+          const data = doc.data();
           setEmail(data.email || '');
           setGithub(data.github || '');
           setLinkedin(data.linkedin || '');
           setTwitter(data.twitter || '');
         }
         setLoadingData(false);
-      };
-      fetchContactData();
+      }, (error) => {
+        console.error("Error fetching contact data:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch contact details.' });
+        setLoadingData(false);
+      });
+
+      return () => unsubscribe();
     }
-  }, [user, db]);
+  }, [user, db, toast]);
 
   const handleSave = async () => {
     if (!user) {

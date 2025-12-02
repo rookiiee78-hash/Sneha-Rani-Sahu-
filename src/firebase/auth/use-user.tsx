@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getAuth, onAuthStateChanged, onIdTokenChanged, User } from 'firebase/auth';
+import { getAuth, onIdTokenChanged, User } from 'firebase/auth';
 
 const setCookie = (name: string, value: string, days: number) => {
     let expires = "";
@@ -14,7 +15,7 @@ const setCookie = (name: string, value: string, days: number) => {
 }
 
 const eraseCookie = (name: string) => {   
-    document.cookie = name+'=; Max-Age=-99999999;';  
+    document.cookie = name+'=; Max-Age=-99999999; path=/;';
 }
 
 export const useUser = () => {
@@ -37,5 +38,5 @@ export const useUser = () => {
     return () => unsubscribe();
   }, []);
 
-  return { user, loading };
+  return { user, loading, eraseCookie };
 };

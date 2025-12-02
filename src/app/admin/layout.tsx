@@ -63,7 +63,7 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading } = useUser();
+  const { user, loading, eraseCookie } = useUser();
   const router = useRouter();
   const isMobile = useIsMobile();
   const pathname = usePathname();
@@ -71,8 +71,6 @@ export default function AdminLayout({
   const isActive = (href: string) => pathname === href;
 
   useEffect(() => {
-    // The middleware now handles redirection, but we still might want to
-    // show a loading state or handle client-side-only logic here.
     if (!loading && !user) {
       router.push('/login');
     }
@@ -81,6 +79,7 @@ export default function AdminLayout({
   const handleSignOut = async () => {
     const auth = getAuth();
     await signOut(auth);
+    eraseCookie('firebaseIdToken');
     router.push('/login');
   };
   

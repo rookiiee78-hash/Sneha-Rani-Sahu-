@@ -99,7 +99,7 @@ const Hero = () => {
           )}
           <div className="absolute inset-0 rounded-full border-4 border-primary/50 animate-pulse"></div>
         </div>
-        <div className="max-w-2xl">
+        <div className="max-w-2xl flex flex-col items-center md:items-start">
           {loading ? (
              <Skeleton className="h-8 w-48 mb-4" />
           ) : (

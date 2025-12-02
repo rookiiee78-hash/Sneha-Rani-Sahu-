@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Menu, User, Star, Briefcase, Mail, FileText, Award } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 
@@ -71,7 +71,7 @@ export default function Header() {
   return (
     <header
       className={cn(
-        'absolute top-0 z-50 w-full border-b transition-all duration-300',
+        'fixed top-0 z-50 w-full border-b transition-all duration-300',
         isScrolled ? 'border-border/40 bg-background/95 backdrop-blur-sm' : 'border-transparent'
       )}
     >
@@ -89,6 +89,7 @@ export default function Header() {
               </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-[280px] p-6">
+                  <SheetTitle className='sr-only'>Navigation Menu</SheetTitle>
                   <div className="mt-8 flex flex-col gap-4">
                      {navLinks.map((link) => (
                         <Button key={link.href} variant="ghost" asChild>

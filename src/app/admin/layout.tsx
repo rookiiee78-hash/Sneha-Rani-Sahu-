@@ -71,6 +71,8 @@ export default function AdminLayout({
   const isActive = (href: string) => pathname === href;
 
   useEffect(() => {
+    // The middleware now handles redirection, but we still might want to
+    // show a loading state or handle client-side-only logic here.
     if (!loading && !user) {
       router.push('/login');
     }

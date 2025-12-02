@@ -91,13 +91,26 @@ export default function Contact() {
 
   const onSubmit = async () => {
     if (!formRef.current) return;
+    
+    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+
+    if (!serviceId || !templateId || !publicKey) {
+        toast({
+            variant: "destructive",
+            title: "Configuration Error",
+            description: "The contact form is not configured correctly. Please contact the site administrator.",
+        });
+        return;
+    }
 
     try {
       await emailjs.sendForm(
-        'service_6081svo',
-        'template_0ucojlp',
+        serviceId,
+        templateId,
         formRef.current,
-        'USBmbp7D67SzPZccb'
+        publicKey
       );
       toast({
         title: "Message Sent!",

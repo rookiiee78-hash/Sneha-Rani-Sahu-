@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -59,7 +60,7 @@ export default function Header() {
             isMobileLayout ? "flex w-full items-center justify-start gap-2 rounded-md p-2 text-base" : "px-3 py-2"
           )}
         >
-          {!isMobileLayout && <link.icon className={cn("h-5 w-5", !isMobileLayout && "hidden")} />}
+          {isMobileLayout && <link.icon className="h-5 w-5" />}
           <span>{link.label}</span>
         </Link>
         </Button>
@@ -70,7 +71,7 @@ export default function Header() {
   return (
     <header
       className={cn(
-        'sticky top-0 z-50 w-full border-b transition-all duration-300',
+        'absolute top-0 z-50 w-full border-b transition-all duration-300',
         isScrolled ? 'border-border/40 bg-background/95 backdrop-blur-sm' : 'border-transparent'
       )}
     >

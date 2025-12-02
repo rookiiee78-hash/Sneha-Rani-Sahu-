@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { doc, setDoc, getFirestore, onSnapshot } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Github, Linkedin, Mail, Twitter } from 'lucide-react';
 
 export default function AdminContactPage() {
   const { user, loading: userLoading } = useUser();
@@ -121,19 +122,19 @@ export default function AdminContactPage() {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="grid w-full max-w-lg gap-1.5">
-          <Label htmlFor="email">Email Address</Label>
+          <Label htmlFor="email" className="flex items-center gap-2"><Mail className="h-4 w-4" />Email Address</Label>
           <Input id="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
         </div>
         <div className="grid w-full max-w-lg gap-1.5">
-          <Label htmlFor="github">GitHub URL</Label>
+          <Label htmlFor="github" className="flex items-center gap-2"><Github className="h-4 w-4" />GitHub URL</Label>
           <Input id="github" value={github} onChange={(e) => setGithub(e.target.value)} placeholder="https://github.com/your-username" />
         </div>
         <div className="grid w-full max-w-lg gap-1.5">
-          <Label htmlFor="linkedin">LinkedIn URL</Label>
+          <Label htmlFor="linkedin" className="flex items-center gap-2"><Linkedin className="h-4 w-4" />LinkedIn URL</Label>
           <Input id="linkedin" value={linkedin} onChange={(e) => setLinkedin(e.target.value)} placeholder="https://linkedin.com/in/your-profile" />
         </div>
         <div className="grid w-full max-w-lg gap-1.5">
-          <Label htmlFor="twitter">Twitter URL</Label>
+          <Label htmlFor="twitter" className="flex items-center gap-2"><Twitter className="h-4 w-4" />Twitter URL</Label>
           <Input id="twitter" value={twitter} onChange={(e) => setTwitter(e.target.value)} placeholder="https://twitter.com/your-handle" />
         </div>
         <Button onClick={handleSave} disabled={isSaving}>

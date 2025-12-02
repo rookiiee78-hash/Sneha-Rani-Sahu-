@@ -1,3 +1,4 @@
+
 "use client";
 
 import { z } from "zod";
@@ -14,7 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Github, Linkedin, Twitter } from "lucide-react";
+import { Github, Linkedin, Mail, Twitter } from "lucide-react";
 import Link from "next/link";
 
 const formSchema = z.object({
@@ -159,17 +160,17 @@ export default function Contact() {
                 </div>
             ) : (
                 <div className="mt-8 space-y-4">
-                    <p className="flex items-center gap-3">
-                        <strong>Email:</strong> <span>{contactData.email}</span>
-                    </p>
+                    <div className="flex items-center gap-3">
+                        <Mail className="h-5 w-5 text-muted-foreground" />
+                        <Link href={`mailto:${contactData.email}`} className="hover:text-primary transition-colors">{contactData.email}</Link>
+                    </div>
                     {socialLinks.length > 0 && (
-                        <div className="flex items-center gap-3">
-                            <strong>Socials:</strong>
-                            <div className="flex gap-3">
+                        <div className="flex items-center gap-4">
+                            <div className="flex gap-2">
                             {socialLinks.map((social) => (
                                 <Button key={social.name} variant="outline" size="icon" asChild>
                                     <Link href={social.url} target="_blank" aria-label={social.name}>
-                                        <social.icon className="h-4 w-4" />
+                                        <social.icon className="h-5 w-5" />
                                     </Link>
                                 </Button>
                             ))}

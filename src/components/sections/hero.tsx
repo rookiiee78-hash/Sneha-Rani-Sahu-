@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Link from 'next/link';
-import { Github, Linkedin, Twitter } from 'lucide-react';
+import { Github, Linkedin, Mail, Twitter } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { collection, onSnapshot, query, limit } from 'firebase/firestore';
 import { getFirestore } from 'firebase/firestore';
@@ -20,6 +20,7 @@ type UserData = {
 };
 
 type Socials = {
+    email?: string;
     github?: string;
     linkedin?: string;
     twitter?: string;
@@ -139,21 +140,25 @@ const Hero = () => {
           {loading ? (
              <Skeleton className='h-8 w-40 mt-8' />
           ) : (
-            <div className="mt-8 flex items-center justify-center md:justify-start gap-4 text-muted-foreground">
-                    <span>Follow me:</span>
+            <div className="mt-8 flex items-center justify-center md:justify-start gap-4">
+                    {socials?.email && (
+                        <Link href={`mailto:${socials.email}`} aria-label="Email" target='_blank'>
+                            <Mail className="h-5 w-5 text-muted-foreground hover:text-primary transition-colors" />
+                        </Link>
+                    )}
                     {socials?.github && socials.github !== '#' && (
                         <Link href={socials.github} aria-label="GitHub" target='_blank'>
-                            <Github className="h-5 w-5 hover:text-primary transition-colors" />
+                            <Github className="h-5 w-5 text-muted-foreground hover:text-primary transition-colors" />
                         </Link>
                     )}
                     {socials?.linkedin && socials.linkedin !== '#' && (
                         <Link href={socials.linkedin} aria-label="LinkedIn" target='_blank'>
-                            <Linkedin className="h-5 w-5 hover:text-primary transition-colors" />
+                            <Linkedin className="h-5 w-5 text-muted-foreground hover:text-primary transition-colors" />
                         </Link>
                     )}
                      {socials?.twitter && socials.twitter !== '#' && (
                         <Link href={socials.twitter} aria-label="Twitter" target='_blank'>
-                            <Twitter className="h-5 w-5 hover:text-primary transition-colors" />
+                            <Twitter className="h-5 w-5 text-muted-foreground hover:text-primary transition-colors" />
                         </Link>
                     )}
             </div>

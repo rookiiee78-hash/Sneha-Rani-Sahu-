@@ -85,7 +85,7 @@ const Hero = () => {
         <div className="absolute top-0 left-0 w-full h-24 bg-gradient-to-b from-background to-transparent z-10"></div>
         <div className="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-background to-transparent z-10"></div>
 
-      <div className="container relative z-20 mx-auto flex h-full flex-col items-center justify-center gap-8 px-4 text-center md:flex-row-reverse md:justify-between">
+      <div className="container relative z-20 mx-auto flex h-full flex-col items-center justify-center gap-8 px-4 text-center md:flex-row-reverse md:justify-center md:gap-16 lg:gap-24">
         <div className="relative w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96">
           {profileImageSrc && (
             <Image

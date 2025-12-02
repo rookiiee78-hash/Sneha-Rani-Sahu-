@@ -59,7 +59,7 @@ export default function Header() {
             isMobileLayout ? "flex w-full items-center justify-start gap-2 rounded-md p-2 text-base" : "px-3 py-2"
           )}
         >
-          <link.icon className={cn("h-5 w-5", !isMobileLayout && "hidden")} />
+          {!isMobileLayout && <link.icon className={cn("h-5 w-5", !isMobileLayout && "hidden")} />}
           <span>{link.label}</span>
         </Link>
         </Button>
@@ -70,8 +70,8 @@ export default function Header() {
   return (
     <header
       className={cn(
-        'sticky top-0 z-50 w-full border-b border-transparent transition-all duration-300',
-        isScrolled || isMobile ? 'border-border/40 bg-background/95 backdrop-blur-sm' : 'bg-transparent'
+        'sticky top-0 z-50 w-full border-b transition-all duration-300',
+        isScrolled ? 'border-border/40 bg-background/95 backdrop-blur-sm' : 'border-transparent'
       )}
     >
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
@@ -89,7 +89,19 @@ export default function Header() {
               </SheetTrigger>
               <SheetContent side="right" className="w-[280px] p-6">
                   <div className="mt-8 flex flex-col gap-4">
-                      <NavContent isMobileLayout />
+                     {navLinks.map((link) => (
+                        <Button key={link.href} variant="ghost" asChild>
+                        <Link
+                        href={link.href}
+                        onClick={closeSheet}
+                        data-active={activeLink === link.href}
+                        className="flex w-full items-center justify-start gap-2 rounded-md p-2 text-base text-foreground/70 data-[active=true]:text-primary data-[active=true]:font-semibold"
+                        >
+                        <link.icon className="h-5 w-5" />
+                        <span>{link.label}</span>
+                        </Link>
+                        </Button>
+                    ))}
                   </div>
               </SheetContent>
           </Sheet>

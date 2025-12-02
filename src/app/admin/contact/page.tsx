@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -33,6 +34,11 @@ export default function AdminContactPage() {
           setGithub(data.github || '');
           setLinkedin(data.linkedin || '');
           setTwitter(data.twitter || '');
+        } else {
+            setEmail('');
+            setGithub('');
+            setLinkedin('');
+            setTwitter('');
         }
         setLoadingData(false);
       }, (error) => {

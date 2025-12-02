@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
@@ -71,6 +72,7 @@ export default function AdminSkillsPage() {
       });
       return () => unsubscribe();
     } else if (!userLoading) {
+      setSkills([]);
       setLoadingData(false);
     }
   }, [skillsCollectionRef, userLoading, toast]);

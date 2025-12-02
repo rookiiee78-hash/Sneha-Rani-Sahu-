@@ -78,6 +78,7 @@ export default function AdminCertificatesPage() {
       });
       return () => unsubscribe();
     } else if (!userLoading) {
+        setCertificates([]);
         setLoadingData(false);
     }
   }, [certificatesCollectionRef, userLoading, toast]);

@@ -37,6 +37,10 @@ export default function AdminAboutPage() {
           setHeroDescription(data.heroDescription || 'Crafting modern digital experiences...');
           setBio(data.bio || '');
           setImageUrl(data.imageUrl || '');
+        } else {
+          setName('Raghab');
+          setHeroTitle('Web Developer');
+          setHeroDescription('Crafting modern digital experiences...');
         }
         setLoadingData(false);
       }, (error) => {

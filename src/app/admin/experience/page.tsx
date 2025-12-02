@@ -70,6 +70,7 @@ export default function AdminExperiencePage() {
       });
       return () => unsubscribe();
     } else if (!userLoading) {
+      setExperiences([]);
       setLoadingData(false);
     }
   }, [experiencesCollectionRef, userLoading, toast]);

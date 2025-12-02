@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
@@ -68,6 +69,7 @@ export default function AdminProjectsPage() {
       });
       return () => unsubscribe();
     } else if (!userLoading) {
+        setProjects([]);
         setLoadingData(false);
     }
   }, [projectsCollectionRef, userLoading, toast]);

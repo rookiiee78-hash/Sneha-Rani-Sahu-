@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -13,6 +14,7 @@ import { AlertCircle } from 'lucide-react';
 import { useUser } from '@/firebase/auth/use-user';
 import { useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import Link from 'next/link';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -125,6 +127,13 @@ export default function LoginPage() {
               {loading ? 'Logging in...' : 'Login'}
             </Button>
           </form>
+           <div className="mt-4 text-center">
+                <Button asChild variant="link" className="text-sm font-normal text-muted-foreground px-0">
+                    <Link href="/">
+                        &larr; Back to Home
+                    </Link>
+                </Button>
+            </div>
         </CardContent>
       </Card>
   );

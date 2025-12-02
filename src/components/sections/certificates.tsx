@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Award, Building, Calendar } from 'lucide-react';
-import { collection, onSnapshot, query, limit, getDocs, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, limit, orderBy } from 'firebase/firestore';
 import { getFirestore } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -27,22 +27,31 @@ const Certificates = () => {
     const db = getFirestore();
     const usersColRef = query(collection(db, 'users'), limit(1));
 
-    const unsubscribe = onSnapshot(usersColRef, async (userSnapshot) => {
+    const unsubscribeUsers = onSnapshot(usersColRef, (userSnapshot) => {
       if (!userSnapshot.empty) {
         const userId = userSnapshot.docs[0].id;
         const certsColRef = query(collection(db, 'users', userId, 'certificates'), orderBy('year', 'desc'));
         
-        const certsSnapshot = await getDocs(certsColRef);
-        const certsData = certsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Certificate));
-        setCertificates(certsData);
+        const unsubscribeCerts = onSnapshot(certsColRef, (certsSnapshot) => {
+            const certsData = certsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Certificate));
+            setCertificates(certsData);
+            setLoading(false);
+        }, (error) => {
+            console.error("Error fetching certificates:", error);
+            setLoading(false);
+        });
+
+        return () => unsubscribeCerts();
+      } else {
+        setLoading(false);
+        setCertificates([]);
       }
-      setLoading(false);
     }, (error) => {
       console.error("Error fetching data:", error);
       setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => unsubscribeUsers();
   }, []);
 
   return (

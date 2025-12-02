@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
-import { collection, onSnapshot, query, limit, getDocs, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, limit, orderBy } from 'firebase/firestore';
 import { getFirestore } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
@@ -24,28 +24,33 @@ const Skills = () => {
     const db = getFirestore();
     const usersColRef = query(collection(db, 'users'), limit(1));
 
-    const unsubscribe = onSnapshot(usersColRef, async (userSnapshot) => {
+    const unsubscribeUsers = onSnapshot(usersColRef, (userSnapshot) => {
       if (!userSnapshot.empty) {
         const userId = userSnapshot.docs[0].id;
         const skillsColRef = query(collection(db, 'users', userId, 'skills'), orderBy('createdAt', 'desc'));
         
-        try {
-            const skillsSnapshot = await getDocs(skillsColRef);
+        const unsubscribeSkills = onSnapshot(skillsColRef, (skillsSnapshot) => {
             const skillsData = skillsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Skill));
             setSkills(skillsData);
-        } catch (error) {
-            console.warn("Could not fetch skills, collection may not exist yet for this user.", error)
+            setLoading(false);
+        }, (error) => {
+            console.error("Error fetching skills:", error);
+            setLoading(false);
             setSkills([]);
-        }
+        });
+        
+        return () => unsubscribeSkills();
 
+      } else {
+        setLoading(false);
+        setSkills([]);
       }
-      setLoading(false);
     }, (error) => {
-      console.error("Error fetching skills:", error);
+      console.error("Error fetching user for skills:", error);
       setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => unsubscribeUsers();
   }, []);
 
   return (

@@ -14,6 +14,7 @@ const About = () => {
   useEffect(() => {
     const db = getFirestore();
     const usersColRef = query(collection(db, 'users'), limit(1));
+    
     const unsubscribe = onSnapshot(usersColRef, (snapshot) => {
       if (!snapshot.empty) {
         const userData = snapshot.docs[0].data();
@@ -22,6 +23,10 @@ const About = () => {
          setBio('I am a passionate web developer with a knack for creating modern and engaging digital experiences. I specialize in front-end technologies and love bringing ideas to life with clean code and powerful functionality.');
       }
       setLoading(false);
+    }, (error) => {
+        console.error("Error fetching about data:", error);
+        setBio('Failed to load bio.');
+        setLoading(false);
     });
 
     return () => unsubscribe();

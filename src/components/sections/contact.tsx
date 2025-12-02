@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useToast } from "@/hooks/use-toast";
 import emailjs from "@emailjs/browser";
 import { useEffect, useState, useRef } from 'react';
-import { getFirestore, collection, query, limit, getDocs, onSnapshot } from 'firebase/firestore';
+import { getFirestore, collection, query, limit, onSnapshot } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { Button } from "@/components/ui/button";
@@ -46,30 +46,41 @@ export default function Contact() {
     const db = getFirestore();
     const usersColRef = query(collection(db, 'users'), limit(1));
 
-    const unsubscribe = onSnapshot(usersColRef, async (userSnapshot) => {
+    const unsubscribeUsers = onSnapshot(usersColRef, (userSnapshot) => {
       if (!userSnapshot.empty) {
         const userId = userSnapshot.docs[0].id;
-        const contactColRef = query(collection(db, 'users', userId, 'contact'), limit(1));
-        const contactSnapshot = await getDocs(contactColRef);
+        const contactColRef = collection(db, 'users', userId, 'contact');
+        const contactQuery = query(contactColRef, limit(1));
 
-        if (!contactSnapshot.empty) {
-          const data = contactSnapshot.docs[0].data();
-          setContactData({
-            email: data.email || 'raghab@example.com',
-            github: data.github || '#',
-            linkedin: data.linkedin || '#',
-            twitter: data.twitter || '#'
-          });
-        } else {
-            setContactData({ email: 'raghab@example.com', github: '#', linkedin: '#', twitter: '#'});
-        }
+        const unsubscribeContact = onSnapshot(contactQuery, (contactSnapshot) => {
+          if (!contactSnapshot.empty) {
+            const data = contactSnapshot.docs[0].data();
+            setContactData({
+              email: data.email || 'raghab@example.com',
+              github: data.github || '#',
+              linkedin: data.linkedin || '#',
+              twitter: data.twitter || '#'
+            });
+          } else {
+              setContactData({ email: 'raghab@example.com', github: '#', linkedin: '#', twitter: '#'});
+          }
+          setLoading(false);
+        }, (error) => {
+            console.error("Error fetching contact data:", error);
+            setLoading(false);
+        });
+
+        return () => unsubscribeContact();
       } else {
         setContactData({ email: 'raghab@example.com', github: '#', linkedin: '#', twitter: '#'});
+        setLoading(false);
       }
-      setLoading(false);
+    }, (error) => {
+        console.error("Error fetching user:", error);
+        setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => unsubscribeUsers();
   }, []);
 
   const socialLinks: SocialLink[] = [

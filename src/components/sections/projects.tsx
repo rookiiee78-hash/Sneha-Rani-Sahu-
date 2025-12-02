@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
-import { collection, onSnapshot, query, limit, getDocs, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, limit, orderBy } from 'firebase/firestore';
 import { getFirestore } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -25,28 +25,32 @@ const Projects = () => {
     const db = getFirestore();
     const usersColRef = query(collection(db, 'users'), limit(1));
 
-    const unsubscribe = onSnapshot(usersColRef, async (userSnapshot) => {
+    const unsubscribeUsers = onSnapshot(usersColRef, (userSnapshot) => {
       if (!userSnapshot.empty) {
         const userId = userSnapshot.docs[0].id;
         const projectsColRef = query(collection(db, 'users', userId, 'projects'), orderBy('createdAt', 'desc'));
         
-        try {
-            const projectsSnapshot = await getDocs(projectsColRef);
+        const unsubscribeProjects = onSnapshot(projectsColRef, (projectsSnapshot) => {
             const projectsData = projectsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
             setProjects(projectsData);
-        } catch (error) {
+            setLoading(false);
+        }, (error) => {
             console.warn("Could not fetch projects, collection may not exist yet for this user.", error)
             setProjects([]);
-        }
+            setLoading(false);
+        });
 
+        return () => unsubscribeProjects();
+      } else {
+        setLoading(false);
+        setProjects([]);
       }
-      setLoading(false);
     }, (error) => {
       console.error("Error fetching user data:", error);
       setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => unsubscribeUsers();
   }, []);
 
   return (

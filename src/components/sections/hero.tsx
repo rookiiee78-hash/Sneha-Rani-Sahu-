@@ -8,7 +8,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Link from 'next/link';
 import { Github, Linkedin, Twitter } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { collection, onSnapshot, query, limit, getDocs } from 'firebase/firestore';
+import { collection, onSnapshot, query, limit } from 'firebase/firestore';
 import { getFirestore } from 'firebase/firestore';
 import { Skeleton } from '../ui/skeleton';
 
@@ -17,47 +17,56 @@ type UserData = {
   heroTitle: string;
   heroDescription: string;
   imageUrl?: string;
-  socials?: { github?: string; linkedin?: string; twitter?: string };
 };
+
+type Socials = {
+    github?: string;
+    linkedin?: string;
+    twitter?: string;
+}
 
 const Hero = () => {
   const defaultProfileImage = PlaceHolderImages.find(p => p.id === 'profile-picture');
   const [userData, setUserData] = useState<UserData | null>(null);
+  const [socials, setSocials] = useState<Socials>({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const db = getFirestore();
     const usersColRef = query(collection(db, 'users'), limit(1));
 
-    const unsubscribe = onSnapshot(usersColRef, async (userSnapshot) => {
+    const unsubscribe = onSnapshot(usersColRef, (userSnapshot) => {
       if (!userSnapshot.empty) {
         const userId = userSnapshot.docs[0].id;
         const userDoc = userSnapshot.docs[0].data();
         
-        const contactColRef = query(collection(db, 'users', userId, 'contact'), limit(1));
-        const contactSnapshot = await getDocs(contactColRef);
-        
-        let socials = {};
-        if(!contactSnapshot.empty) {
-            socials = contactSnapshot.docs[0].data();
-        }
-
         setUserData({
             name: userDoc.name || 'Raghab',
             heroTitle: userDoc.heroTitle || 'Web Developer',
             heroDescription: userDoc.heroDescription || 'Crafting modern digital experiences...',
             imageUrl: userDoc.imageUrl,
-            socials: socials
         });
 
+        const contactColRef = query(collection(db, 'users', userId, 'contact'), limit(1));
+        const unsubscribeContact = onSnapshot(contactColRef, (contactSnapshot) => {
+            if(!contactSnapshot.empty) {
+                setSocials(contactSnapshot.docs[0].data());
+            } else {
+                setSocials({});
+            }
+        });
+        
+        setLoading(false);
+        return () => unsubscribeContact();
       } else {
          setUserData({
             name: 'Raghab',
             heroTitle: 'Web Developer',
             heroDescription: 'Crafting modern digital experiences with clean design and powerful functionality.'
          })
+         setSocials({});
+         setLoading(false);
       }
-      setLoading(false);
     }, (error) => {
       console.error("Error fetching data:", error);
       setLoading(false);
@@ -119,18 +128,18 @@ const Hero = () => {
           ) : (
             <div className="mt-8 flex items-center justify-center md:justify-start gap-4 text-muted-foreground">
                     <span>Follow me:</span>
-                    {userData?.socials?.github && userData.socials.github !== '#' && (
-                        <Link href={userData.socials.github} aria-label="GitHub" target='_blank'>
+                    {socials?.github && socials.github !== '#' && (
+                        <Link href={socials.github} aria-label="GitHub" target='_blank'>
                             <Github className="h-5 w-5 hover:text-primary transition-colors" />
                         </Link>
                     )}
-                    {userData?.socials?.linkedin && userData.socials.linkedin !== '#' && (
-                        <Link href={userData.socials.linkedin} aria-label="LinkedIn" target='_blank'>
+                    {socials?.linkedin && socials.linkedin !== '#' && (
+                        <Link href={socials.linkedin} aria-label="LinkedIn" target='_blank'>
                             <Linkedin className="h-5 w-5 hover:text-primary transition-colors" />
                         </Link>
                     )}
-                     {userData?.socials?.twitter && userData.socials.twitter !== '#' && (
-                        <Link href={userData.socials.twitter} aria-label="Twitter" target='_blank'>
+                     {socials?.twitter && socials.twitter !== '#' && (
+                        <Link href={socials.twitter} aria-label="Twitter" target='_blank'>
                             <Twitter className="h-5 w-5 hover:text-primary transition-colors" />
                         </Link>
                     )}

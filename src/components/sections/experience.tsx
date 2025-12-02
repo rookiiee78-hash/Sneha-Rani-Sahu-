@@ -23,22 +23,31 @@ const Experience = () => {
     const db = getFirestore();
     const usersColRef = query(collection(db, 'users'), limit(1));
 
-    const unsubscribe = onSnapshot(usersColRef, async (userSnapshot) => {
+    const unsubscribeUsers = onSnapshot(usersColRef, (userSnapshot) => {
       if (!userSnapshot.empty) {
         const userId = userSnapshot.docs[0].id;
         const expColRef = query(collection(db, 'users', userId, 'experiences'), orderBy('endDate', 'desc'));
         
-        const expSnapshot = await getDocs(expColRef);
-        const expData = expSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Experience));
-        setExperiences(expData);
+        const unsubscribeExperiences = onSnapshot(expColRef, (expSnapshot) => {
+            const expData = expSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Experience));
+            setExperiences(expData);
+            setLoading(false);
+        }, (error) => {
+            console.error("Error fetching experiences:", error);
+            setLoading(false);
+        });
+
+        return () => unsubscribeExperiences();
+      } else {
+        setLoading(false);
+        setExperiences([]);
       }
-      setLoading(false);
     }, (error) => {
-      console.error("Error fetching data:", error);
+      console.error("Error fetching user:", error);
       setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => unsubscribeUsers();
   }, []);
 
   const TimelineItem = ({ exp, index }: { exp: Experience; index: number }) => {

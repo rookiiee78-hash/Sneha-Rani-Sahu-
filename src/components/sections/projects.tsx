@@ -93,7 +93,7 @@ const Projects = () => {
                     View Project <ExternalLink className="ml-2 h-4 w-4" />
                   </Link>
                 </div>
-                 <CardContent className="p-6">
+                 <CardContent className="p-6 transition-opacity duration-300 group-hover:opacity-0">
                    <h3 className="font-headline text-xl font-bold">{project.title}</h3>
                    <p className="mt-2 text-sm text-muted-foreground">{project.description}</p>
                 </CardContent>

@@ -41,7 +41,7 @@ const Hero = () => {
         const userDoc = userSnapshot.docs[0].data();
         
         setUserData({
-            name: userDoc.name || 'Raghab',
+            name: userDoc.name || 'Sneha',
             heroTitle: userDoc.heroTitle || 'Web Developer',
             heroDescription: userDoc.heroDescription || 'Crafting modern digital experiences...',
             imageUrl: userDoc.imageUrl,
@@ -60,7 +60,7 @@ const Hero = () => {
         return () => unsubscribeContact();
       } else {
          setUserData({
-            name: 'Raghab',
+            name: 'Sneha',
             heroTitle: 'Web Developer',
             heroDescription: 'Crafting modern digital experiences with clean design and powerful functionality.'
          })
@@ -103,7 +103,7 @@ const Hero = () => {
              <Skeleton className="h-8 w-48 mb-4" />
           ) : (
              <Badge variant="outline" className='mb-4 text-sm py-1 px-3'>
-                <span className="mr-2">👋</span> Hey, I'm {userData?.name || 'Raghab'}
+                <span className="mr-2">👋</span> Hey, I'm {userData?.name || 'Sneha'}
              </Badge>
           )}
           {loading ? (

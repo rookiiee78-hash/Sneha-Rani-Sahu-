@@ -77,7 +77,7 @@ export default function Header() {
     >
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
         <Link href="#home" className="font-headline text-xl font-bold text-primary">
-          Raghab
+          Sneha
         </Link>
 
         {isMobile ? (

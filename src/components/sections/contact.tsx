@@ -56,13 +56,13 @@ export default function Contact() {
           if (!contactSnapshot.empty) {
             const data = contactSnapshot.docs[0].data();
             setContactData({
-              email: data.email || 'raghab@example.com',
+              email: data.email || 'sneha@example.com',
               github: data.github || '#',
               linkedin: data.linkedin || '#',
               twitter: data.twitter || '#'
             });
           } else {
-              setContactData({ email: 'raghab@example.com', github: '#', linkedin: '#', twitter: '#'});
+              setContactData({ email: 'sneha@example.com', github: '#', linkedin: '#', twitter: '#'});
           }
           setLoading(false);
         }, (error) => {
@@ -72,7 +72,7 @@ export default function Contact() {
 
         return () => unsubscribeContact();
       } else {
-        setContactData({ email: 'raghab@example.com', github: '#', linkedin: '#', twitter: '#'});
+        setContactData({ email: 'sneha@example.com', github: '#', linkedin: '#', twitter: '#'});
         setLoading(false);
       }
     }, (error) => {

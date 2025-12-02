@@ -5,8 +5,8 @@ import { cn } from '@/lib/utils';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'Raghab | Web Developer',
-  description: 'A personal portfolio website for Raghab.',
+  title: 'Sneha | Web Developer',
+  description: 'A personal portfolio website for Sneha.',
 };
 
 export default function RootLayout({

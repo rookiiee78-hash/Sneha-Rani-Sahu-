@@ -32,13 +32,13 @@ export default function AdminAboutPage() {
       const unsubscribe = onSnapshot(userDocRef, (doc) => {
         if (doc.exists()) {
           const data = doc.data();
-          setName(data.name || 'Raghab');
+          setName(data.name || 'Sneha');
           setHeroTitle(data.heroTitle || 'Web Developer');
           setHeroDescription(data.heroDescription || 'Crafting modern digital experiences...');
           setBio(data.bio || '');
           setImageUrl(data.imageUrl || '');
         } else {
-          setName('Raghab');
+          setName('Sneha');
           setHeroTitle('Web Developer');
           setHeroDescription('Crafting modern digital experiences...');
         }

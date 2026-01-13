@@ -68,5 +68,14 @@
   }
   html {
     @apply scroll-smooth;
+    scroll-snap-type: y mandatory;
   }
+}
+
+@layer utilities {
+    .full-screen-section {
+        @apply h-screen w-full flex flex-col justify-center;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+    }
 }

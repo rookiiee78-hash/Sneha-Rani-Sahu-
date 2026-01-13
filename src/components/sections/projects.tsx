@@ -54,7 +54,7 @@ const Projects = () => {
   }, []);
 
   return (
-    <section id="projects" className="py-16 sm:py-24 bg-secondary">
+    <section id="projects" className="full-screen-section bg-secondary py-16 sm:py-24">
       <div className="container mx-auto px-4 md:px-6">
         <div className="mx-auto max-w-3xl text-center">
           <div className="inline-block rounded-lg bg-primary px-3 py-1 text-sm text-primary-foreground mb-4">
@@ -93,7 +93,7 @@ const Projects = () => {
                     View Project <ExternalLink className="ml-2 h-4 w-4" />
                   </Link>
                 </div>
-                 <CardContent className="p-6 transition-opacity duration-300 group-hover:opacity-0">
+                 <CardContent className="p-6 opacity-100 transition-opacity duration-300 group-hover:opacity-0">
                    <h3 className="font-headline text-xl font-bold">{project.title}</h3>
                    <p className="mt-2 text-sm text-muted-foreground">{project.description}</p>
                 </CardContent>

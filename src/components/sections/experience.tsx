@@ -83,7 +83,7 @@ const Experience = () => {
   };
 
   return (
-    <section id="experience" className="py-16 sm:py-24">
+    <section id="experience" className="full-screen-section py-16 sm:py-24">
       <div className="container mx-auto px-4 md:px-6">
         <div className="mx-auto max-w-3xl text-center">
           <div className="inline-block rounded-lg bg-primary px-3 py-1 text-sm text-primary-foreground mb-4">

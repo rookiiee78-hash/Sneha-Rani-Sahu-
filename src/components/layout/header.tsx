@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/s
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 
-const navLinks = [
+export const navLinks = [
   { href: '#home', label: 'Home', icon: User },
   { href: '#about', label: 'About', icon: Star },
   { href: '#experience', label: 'Experience', icon: FileText },
@@ -89,7 +89,7 @@ export default function Header() {
               </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-[280px] p-6">
-                  <SheetTitle className='sr-only'>Navigation Menu</SheetTitle>
+                  <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
                   <div className="mt-8 flex flex-col gap-4">
                      {navLinks.map((link) => (
                         <Button key={link.href} variant="ghost" asChild>

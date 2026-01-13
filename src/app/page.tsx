@@ -1,4 +1,4 @@
-import Header from '@/components/layout/header';
+import Dock from '@/components/layout/dock';
 import Footer from '@/components/layout/footer';
 import Hero from '@/components/sections/hero';
 import About from '@/components/sections/about';
@@ -11,7 +11,6 @@ import Certificates from '@/components/sections/certificates';
 export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
       <main className="flex-grow">
         <Hero />
         <About />
@@ -21,6 +20,7 @@ export default function Home() {
         <Certificates />
         <Contact />
       </main>
+      <Dock />
       <Footer />
     </div>
   );
